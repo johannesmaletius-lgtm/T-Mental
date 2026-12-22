@@ -1,4 +1,4 @@
-.screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.screen { --scene-top: var(--safe-top); position: absolute; inset: 0; display: flex; flex-direction: column; }
 .bar {
   position: absolute;
   z-index: 3;

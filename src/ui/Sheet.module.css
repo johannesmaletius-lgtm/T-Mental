@@ -1,6 +1,7 @@
 .root { position: absolute; inset: 0; z-index: 20; }
 .scrim { position: absolute; inset: 0; background: var(--color-scrim); }
 .sheet {
+  --scene-top: 13px;
   position: absolute;
   left: 0;
   right: 0;
@@ -19,7 +20,7 @@
 .sheet::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 60vh; background: #123a3c; }
 .auto { max-height: calc(100% - var(--safe-top) - 24px); }
 .large { height: calc(100% - var(--safe-top) - 12px); }
-.full { height: 100%; max-width: none; border-radius: 0; padding-top: var(--safe-top); }
+.full { --scene-top: calc(var(--safe-top) + 13px); height: 100%; max-width: none; border-radius: 0; padding-top: var(--safe-top); }
 
 .head { flex: none; touch-action: none; cursor: grab; }
 .head, .body, .footer { position: relative; }
@@ -36,7 +37,7 @@
 .hero[data-hero='l'] { height: var(--hero-l); }
 .hero[data-hero='m'] { height: var(--hero-m); }
 .hero[data-hero='s'] { height: var(--hero-s); }
-:global(html[data-keyboard]) .hero { height: 0; }
+:global(html[data-keyboard]) .sheet { --hero-l: 0px; --hero-m: 0px; --hero-s: 0px; }
 .body {
   flex: 1;
   overflow-y: auto;

@@ -1,27 +1,51 @@
-// Schneidet eine ElevenLabs-Aufnahme in die Abschnitte einer geführten Meditation.
+// Lässt geführte Meditationen von ElevenLabs einsprechen und schneidet sie in ihre Abschnitte.
 //   node scripts/voice.mjs text <id>            → Text zum Einsprechen
+//   node scripts/voice.mjs speak <id>           → einsprechen lassen und schneiden (kostet Credits)
 //   node scripts/voice.mjs cut <id> <datei.mp3> → src/content/audio/<id>/01.mp3 …
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 
-const [cmd, id, file] = process.argv.slice(2)
+const VOICE = 'rAmra0SCIYOxYmRNDSm3' // Lana Weiss
+const MODEL = 'eleven_v4'
+
+const [cmd, id, given] = process.argv.slice(2)
 const root = join(import.meta.dirname, '..')
 const vite = await createServer({ root, configFile: false, logLevel: 'error', server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true } })
 const { GUIDED } = await vite.ssrLoadModule('/src/content/guided.ts')
 await vite.close()
 
 const session = GUIDED.find((g) => g.id === id)
-if (!session || !['text', 'cut'].includes(cmd) || (cmd === 'cut' && !file)) {
-  console.error(`node scripts/voice.mjs text|cut <${GUIDED.map((g) => g.id).join('|')}> [datei]`)
+if (!session || !['text', 'speak', 'cut'].includes(cmd) || (cmd === 'cut' && !given)) {
+  console.error(`node scripts/voice.mjs text|speak|cut <${GUIDED.map((g) => g.id).join('|')}> [datei]`)
   process.exit(1)
 }
 const texts = session.segments.map(([text]) => text)
+const script = '[softly] ' + texts.join('\n\n')
 if (cmd === 'text') {
-  console.log('[softly] ' + texts.join('\n\n'))
+  console.log(script)
   process.exit()
 }
+
+/** Holt die Aufnahme. Sie bleibt in .aufnahmen/ liegen, damit neues Schneiden nichts kostet. */
+async function speak() {
+  const target = join(root, '.aufnahmen', `${id}.mp3`)
+  if (existsSync(target)) {
+    console.log(`Vorhandene Aufnahme benutzt. Für eine neue ${target} löschen.`)
+    return target
+  }
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_128`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'xi-api-key': process.env.ELEVENLABS_API_KEY || 'kommt-vom-proxy' },
+    body: JSON.stringify({ text: script, model_id: MODEL }),
+  })
+  if (!res.ok) throw new Error(`ElevenLabs antwortet mit ${res.status}: ${(await res.text()).slice(0, 300)}`)
+  mkdirSync(join(root, '.aufnahmen'), { recursive: true })
+  writeFileSync(target, Buffer.from(await res.arrayBuffer()))
+  return target
+}
+const file = cmd === 'speak' ? await speak() : given
 
 const total = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]))
 const log = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', 'silencedetect=noise=-38dB:d=0.25', '-f', 'null', '-'], { encoding: 'utf8' }).stderr

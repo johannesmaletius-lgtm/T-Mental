@@ -24,9 +24,12 @@ node scripts/screens.mjs  # alle Bildschirme nach design/stand/ fotografieren (n
 Alles Gesprochene kommt von ElevenLabs: Stimme **Lana Weiss** (`rAmra0SCIYOxYmRNDSm3`), Modell `eleven_v4`. Fehlt eine Aufnahme, spricht die Gerätestimme.
 
 ```sh
-node scripts/voice.mjs text arrive            # Text für ElevenLabs ausgeben
+node scripts/voice.mjs speak focus            # einsprechen lassen und schneiden (kostet Credits)
+node scripts/voice.mjs text arrive            # nur den Text für ElevenLabs ausgeben
 node scripts/voice.mjs cut arrive datei.mp3   # Aufnahme passend zu den Abschnitten schneiden (braucht ffmpeg)
 ```
+
+`speak` braucht einen ElevenLabs-Key: am eigenen Rechner als `ELEVENLABS_API_KEY`, in Claude Code als Network secret für `api.elevenlabs.io` (Header `xi-api-key`, dort mit `NODE_USE_ENV_PROXY=1` starten). Der Key gehört nie in den Code oder in die App.
 
 Fertig: `arrive`. Offen: `focus`, `kind`, `hear`, `letgo`, `bodyscan`.
 

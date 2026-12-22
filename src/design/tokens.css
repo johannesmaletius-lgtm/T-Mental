@@ -111,8 +111,13 @@
   --content: 560px;
 
   /* Von der App gesetzt, nicht ändern */
-  --safe-top: env(safe-area-inset-top, 0px);
+  --inset-top: env(safe-area-inset-top, 0px);
+  /* So weit zeichnet iOS 26 auf dem Homescreen unter der Statusleiste weich */
+  --status-blur: 0px;
+  --safe-top: calc(var(--inset-top) + var(--status-blur));
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Abstand der Leiste zum unteren Rand: knapp über dem Strich des iPhones */
+  --dock-bottom: max(calc(var(--safe-bottom) - 12px), var(--space-3));
   --keyboard: 0px;
 }
 

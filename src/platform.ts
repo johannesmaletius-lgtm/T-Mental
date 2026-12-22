@@ -6,6 +6,35 @@ export const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.
 export const isInstalled = () =>
   matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
 
+/** Um so viel ist die App höher als das Fenster, das der Browser meldet. */
+let missing = 0
+
+/**
+ * iOS 26 meldet Apps vom Homescreen die Höhe ohne Statusleiste (WebKit-Fehler 301108).
+ * Unten bliebe dann ein leerer Streifen. Also gilt die Höhe des Bildschirms, auch wenn
+ * das Fenster später richtig gemeldet wird. So springt nichts.
+ */
+function fillScreen() {
+  if (!isIOS || !isInstalled()) return
+  const root = document.documentElement
+  const update = () => {
+    if (root.hasAttribute('data-keyboard')) return
+    const top = parseFloat(getComputedStyle(root).getPropertyValue('--inset-top')) || 0
+    const { width, height } = window.screen
+    const full = window.innerHeight > window.innerWidth ? Math.max(width, height) : Math.min(width, height)
+    const gap = full - window.innerHeight
+    // Auf dem iPhone füllt die App immer den Bildschirm. Auf dem iPad kann sie ein kleineres Fenster sein.
+    const fits = gap >= 0 && gap <= (/iPhone/.test(navigator.userAgent) ? 100 : top + 1)
+    missing = fits ? gap : 0
+    if (fits) root.style.setProperty('--app-height', `${full}px`)
+    else root.style.removeProperty('--app-height')
+    // Diese Funktion gibt es in Safari erst seit Version 26, genau wie den Weichzeichner.
+    root.style.setProperty('--status-blur', top && CSS.supports('animation-timeline: scroll()') ? '22px' : '0px')
+  }
+  update()
+  for (const event of ['resize', 'orientationchange', 'pageshow']) addEventListener(event, update)
+}
+
 /** Misst die Bildschirmtastatur, damit Textfelder darüber bleiben. */
 function trackKeyboard() {
   const vv = window.visualViewport
@@ -15,7 +44,7 @@ function trackKeyboard() {
   const update = () => {
     const hidden = Math.round(window.innerHeight - vv.height * vv.scale)
     const next = hidden > 120 && vv.scale < 1.05
-    root.style.setProperty('--keyboard', next ? `${hidden}px` : '0px')
+    root.style.setProperty('--keyboard', next ? `${hidden + missing}px` : '0px')
     root.toggleAttribute('data-keyboard', next)
     // Das iPhone schiebt sonst die ganze App nach oben.
     if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0)
@@ -65,6 +94,7 @@ async function watchForUpdates() {
 }
 
 export function setUpPlatform() {
+  fillScreen()
   trackKeyboard()
   if (import.meta.env.MODE !== 'preview') handleBackButton()
   handleEscape()

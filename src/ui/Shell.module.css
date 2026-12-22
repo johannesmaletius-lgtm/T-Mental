@@ -10,7 +10,7 @@
   z-index: 10;
   left: var(--space-4);
   right: var(--space-4);
-  bottom: calc(max(var(--safe-bottom), var(--space-3)));
+  bottom: var(--dock-bottom);
   display: flex;
   gap: var(--space-2);
   transition: transform 0.25s ease, opacity 0.2s ease;
@@ -38,7 +38,7 @@
   z-index: 9;
   left: var(--space-4);
   right: var(--space-4);
-  bottom: calc(max(var(--safe-bottom), var(--space-3)) + var(--tabbar) + var(--space-2));
+  bottom: calc(var(--dock-bottom) + var(--tabbar) + var(--space-2));
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -60,7 +60,7 @@
 :global(html[data-keyboard]) .playing { display: none; }
 
 /* Hinweis */
-.toastArea { position: absolute; z-index: 40; left: 0; right: 0; bottom: calc(max(var(--safe-bottom), var(--space-3), var(--keyboard)) + var(--tabbar) + var(--space-3)); display: grid; justify-items: center; pointer-events: none; padding: 0 var(--space-4); }
+.toastArea { position: absolute; z-index: 40; left: 0; right: 0; bottom: calc(max(var(--dock-bottom), var(--keyboard)) + var(--tabbar) + var(--space-3)); display: grid; justify-items: center; pointer-events: none; padding: 0 var(--space-4); }
 .toast { pointer-events: auto; min-height: 48px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5); display: flex; align-items: center; gap: var(--space-3); border-radius: var(--radius-l); background: var(--color-accent); color: var(--color-on-accent); font-size: var(--text-s); box-shadow: var(--shadow-float); }
 .toast span { padding-right: var(--space-3); }
 .toast button { min-height: 40px; padding: 0 var(--space-4); font-weight: var(--weight-bold); }

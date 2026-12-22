@@ -21,8 +21,13 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 const only = process.argv[2]
 
 /** Jeder Weg bekommt ein eigenes Gerät. `run` sammelt Fehler und das Fenster dazu. */
-const opener = (run) => async function open({ at = '2026-12-22T18:30:00', onboard = true, device = 'iPhone 13', ua } = {}) {
+const opener = (run) => async function open({ at = '2026-12-22T18:30:00', onboard = true, device = 'iPhone 13', ua, homescreen } = {}) {
   const { defaultBrowserType: _, ...phone } = devices[device]
+  if (homescreen) {
+    // Wie iOS 26 auf dem Homescreen: Das Fenster ist um die Statusleiste kürzer als der Bildschirm.
+    ua = phone.userAgent
+    Object.assign(phone, { viewport: { width: homescreen.width, height: homescreen.window }, screen: { width: homescreen.width, height: homescreen.height } })
+  }
   const context = await browser.newContext({ ...phone, ...(ua === undefined ? { userAgent: undefined } : { userAgent: ua }), deviceScaleFactor: 1, locale: 'de-DE', timezoneId: 'Europe/Berlin', acceptDownloads: true })
   const page = await context.newPage()
   const { problems } = run
@@ -33,6 +38,11 @@ const opener = (run) => async function open({ at = '2026-12-22T18:30:00', onboar
   page.on('request', (r) => { if (!r.url().startsWith(URL) && !/^(blob|data):/.test(r.url())) problems.push(`Anfrage nach außen: ${r.url()}`) })
   await page.clock.install({ time: new Date(at) })
   await page.clock.resume()
+  const cdp = await context.newCDPSession(page)
+  if (homescreen) {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: homescreen.top, bottom: homescreen.bottom } })
+  }
   await page.goto(URL)
   if (onboard) {
     for (const label of ['Weiter', 'Weiter']) { await page.getByRole('button', { name: label, exact: true }).click(); await page.waitForTimeout(450) }
@@ -40,7 +50,6 @@ const opener = (run) => async function open({ at = '2026-12-22T18:30:00', onboar
     await page.getByRole('button', { name: 'Los geht’s' }).click()
     await page.getByRole('heading', { name: 'Wie geht’s dir heute?' }).waitFor()
   }
-  const cdp = await context.newCDPSession(page)
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
   const swipe = async (from, to, { steps = 12, pause = 12, release = true } = {}) => {
     await touch('touchStart', ...from)
@@ -66,6 +75,24 @@ const tests = {
     const { page, shot } = await open({ onboard: false, ua: devices['iPhone 13'].userAgent })
     await page.getByText('Leg die App auf deinen Homescreen').waitFor()
     await shot('00-homescreen')
+  },
+  async 'Auf dem Homescreen füllt die App den ganzen Bildschirm'(open) {
+    const phone = { width: 440, height: 956, top: 62, bottom: 34 }
+    for (const window of [894, 956]) {
+      const { page, shot, tab, settle } = await open({ homescreen: { ...phone, window } })
+      await tab('Verlauf'); await settle()
+      const box = (selector) => page.evaluate((s) => { const r = [...document.querySelectorAll(s)].find((e) => e.checkVisibility({ visibilityProperty: true })).getBoundingClientRect(); return { top: r.top, bottom: r.bottom } }, selector)
+      assert.equal((await box('body')).bottom, phone.height, `Fenster ${window}: App endet nicht am Bildschirmrand`)
+      const dock = phone.height - (await box('nav')).bottom
+      assert.ok(dock >= 20 && dock <= 24, `Fenster ${window}: Leiste sitzt ${dock} über dem Rand`)
+      // iOS 26 zeichnet bis etwa 37 Punkte unter der Statusleiste weich.
+      const brand = (await box('svg[aria-label="T-Mental"] path:last-child')).top
+      assert.ok(brand >= phone.top + 37, `Fenster ${window}: Zeichen beginnt bei ${brand}`)
+      await page.setViewportSize({ width: 440, height: 956 }); await settle()
+      assert.equal((await box('body')).bottom, phone.height)
+      await shot(`39-homescreen-${window}`)
+      await page.context().close()
+    }
   },
   async 'Stimmung antippen bleibt nach Neustart'(open) {
     const { page, shot, settle } = await open()

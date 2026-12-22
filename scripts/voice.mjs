@@ -1,0 +1,78 @@
+// Schneidet eine ElevenLabs-Aufnahme in die Abschnitte einer geführten Meditation.
+//   node scripts/voice.mjs text <id>            → Text zum Einsprechen
+//   node scripts/voice.mjs cut <id> <datei.mp3> → src/content/audio/<id>/01.mp3 …
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdirSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { createServer } from 'vite'
+
+const [cmd, id, file] = process.argv.slice(2)
+const root = join(import.meta.dirname, '..')
+const vite = await createServer({ root, configFile: false, logLevel: 'error', server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true } })
+const { GUIDED } = await vite.ssrLoadModule('/src/content/guided.ts')
+await vite.close()
+
+const session = GUIDED.find((g) => g.id === id)
+if (!session || !['text', 'cut'].includes(cmd) || (cmd === 'cut' && !file)) {
+  console.error(`node scripts/voice.mjs text|cut <${GUIDED.map((g) => g.id).join('|')}> [datei]`)
+  process.exit(1)
+}
+const texts = session.segments.map(([text]) => text)
+if (cmd === 'text') {
+  console.log('[softly] ' + texts.join('\n\n'))
+  process.exit()
+}
+
+const total = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]))
+const log = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', 'silencedetect=noise=-38dB:d=0.25', '-f', 'null', '-'], { encoding: 'utf8' }).stderr
+const starts = [...log.matchAll(/silence_start: (-?[\d.]+)/g)].map((m) => Math.max(0, +m[1]))
+const ends = [...log.matchAll(/silence_end: ([\d.]+)/g)].map((m) => +m[1])
+const gaps = starts.map((from, i) => ({ from, to: ends[i] ?? total }))
+const begin = gaps[0]?.from < 0.05 ? gaps.shift().to : 0
+const end = gaps.at(-1)?.to >= total - 0.05 ? gaps.pop().from : total
+
+// Jedes gesprochene Stück bekommt die Wörter, deren Länge am besten zu seiner Dauer passt.
+// Ein Stück darf nie über das Ende eines Abschnitts hinausgehen.
+const chunks = [begin, ...gaps.map((g) => g.to)].map((from, i) => ({ from, to: gaps[i]?.from ?? end }))
+const words = texts.flatMap((text, s) => text.split(' ').map((word, i, all) => ({ word, s, last: i === all.length - 1 })))
+const seconds = (chars) => 0.4 + chars * 0.052
+const breakCost = ({ word, last }) => (last ? 0 : /[.?!:]$/.test(word) ? 0.1 : /,$/.test(word) ? 0.5 : 3)
+let best = words.map(() => null)
+chunks.forEach((c, k) => {
+  best = words.map((end, w) => {
+    let top = null
+    let chars = 0
+    let missed = 0
+    for (let from = w; from >= 0 && words[from].s === end.s; from--) {
+      chars += words[from].word.length + 1
+      if (from < w && /[.?!:]$/.test(words[from].word)) missed += 2
+      const before = from ? (k ? best[from - 1] : null) : k ? null : { cost: 0, path: [] }
+      if (!before) continue
+      const expected = seconds(chars - 1)
+      const cost = before.cost + ((c.to - c.from - expected) / (0.1 + 0.15 * expected)) ** 2 + missed + breakCost(end)
+      if (!top || cost < top.cost) top = { cost, path: [...before.path, { ...c, s: end.s, text: words.slice(from, w + 1).map((x) => x.word).join(' '), expected }] }
+    }
+    return top
+  })
+})
+const { cost, path } = best.at(-1) ?? {}
+if (!path) throw new Error('Aufnahme und Text passen nicht zusammen')
+for (const c of path) console.log(`${c.from.toFixed(2).padStart(7)}  ${(c.to - c.from).toFixed(2)} s (erwartet ${c.expected.toFixed(2)})  ${c.text}`)
+console.log(`Abweichung je Stück: ${(cost / path.length).toFixed(2)} (unter 1 ist gut)\n`)
+
+// Übliche Lautheit für Sprache. Ein Wert für die ganze Aufnahme, damit leise Stellen leise bleiben.
+const loudness = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' }).stderr
+const gain = -19 - Number(loudness.match(/Integrated loudness:\s+I:\s+(-?[\d.]+)/)[1])
+
+const out = join(root, 'src/content/audio', id)
+rmSync(out, { recursive: true, force: true })
+mkdirSync(out, { recursive: true })
+texts.forEach((text, i) => {
+  const own = path.filter((c) => c.s === i)
+  const from = Math.max(0, own[0].from - 0.12)
+  const len = Math.min(total, own.at(-1).to + 0.25) - from
+  const name = `${String(i + 1).padStart(2, '0')}.mp3`
+  const filter = `atrim=${from}:${from + len},asetpts=PTS-STARTPTS,volume=${gain}dB,alimiter=limit=0.89:level=false,afade=t=in:d=0.05,afade=t=out:st=${len - 0.2}:d=0.2`
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-af', filter, '-ac', '1', '-b:a', '64k', '-map_metadata', '-1', join(out, name)])
+  console.log(name, `${len.toFixed(1)} s`, text)
+})

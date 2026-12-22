@@ -98,4 +98,12 @@ describe('Inhalte', () => {
       expect(guidedSeconds(g)).toBeLessThan(900)
     }
   })
+  it('Aufnahmen sind vollständig, sonst wechselt mittendrin die Stimme', () => {
+    const count: Record<string, number> = {}
+    for (const path of Object.keys(import.meta.glob('../content/audio/*/*.mp3', { query: '?url' }))) {
+      const id = path.split('/').at(-2)!
+      count[id] = (count[id] ?? 0) + 1
+    }
+    for (const [id, files] of Object.entries(count)) expect([id, files]).toEqual([id, GUIDED.find((g) => g.id === id)?.segments.length])
+  })
 })

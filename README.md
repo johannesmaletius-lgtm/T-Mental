@@ -19,6 +19,17 @@ npm run e2e            # Durchläufe im Browser (vorher bauen, braucht Playwrigh
 node scripts/screens.mjs  # alle Bildschirme nach design/stand/ fotografieren (nach build:preview)
 ```
 
+## Stimme
+
+Alles Gesprochene kommt von ElevenLabs: Stimme **Lana Weiss** (`rAmra0SCIYOxYmRNDSm3`), Modell `eleven_v4`. Fehlt eine Aufnahme, spricht die Gerätestimme.
+
+```sh
+node scripts/voice.mjs text arrive            # Text für ElevenLabs ausgeben
+node scripts/voice.mjs cut arrive datei.mp3   # Aufnahme passend zu den Abschnitten schneiden (braucht ffmpeg)
+```
+
+Fertig: `arrive`. Offen: `focus`, `kind`, `hear`, `letgo`, `bodyscan`.
+
 ## Wo was liegt
 
 | Ordner | Inhalt |

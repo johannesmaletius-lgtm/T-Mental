@@ -11,8 +11,9 @@ export interface GuidedSession {
 }
 
 /*
- * Eigene Aufnahmen: Dateien nach src/content/audio/<id>/01.mp3, 02.mp3 … legen,
- * eine pro Abschnitt. Sie ersetzen automatisch die Gerätestimme.
+ * Aufnahmen liegen in src/content/audio/<id>/01.mp3, 02.mp3 …, eine pro Abschnitt.
+ * Sie ersetzen automatisch die Gerätestimme. Ändert sich ein Text, neu einsprechen
+ * lassen (siehe „Stimme“ in der README).
  */
 export const GUIDED: GuidedSession[] = [
   {

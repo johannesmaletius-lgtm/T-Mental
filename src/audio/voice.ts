@@ -6,6 +6,9 @@ const recordings = import.meta.glob<string>('../content/audio/*/*.mp3', { eager:
 const recordingFor = (sessionId: string, index: number) =>
   recordings[`../content/audio/${sessionId}/${String(index + 1).padStart(2, '0')}.mp3`]
 
+/** Die Aufnahmen sind schon ruhig gesprochen: „Ruhig“ (0.9) spielt sie unverändert ab. */
+export const recordingRate = (speechRate: number) => speechRate / 0.9
+
 const synth = () => (typeof speechSynthesis === 'undefined' ? null : speechSynthesis)
 
 function germanVoice(): SpeechSynthesisVoice | undefined {
@@ -31,6 +34,7 @@ export function createSpeaker(sessionId: string): Speaker {
     const url = recordingFor(sessionId, index)
     if (audio && url) {
       audio.src = url
+      audio.defaultPlaybackRate = audio.playbackRate = recordingRate(rate)
       audio.onended = done
       audio.play().catch(done)
       return () => {

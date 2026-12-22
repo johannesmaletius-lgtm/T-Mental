@@ -35,7 +35,7 @@
 
 ## Technik (meine Wahl)
 React, TypeScript, Vite, Motion für Gesten und Federn, Dexie (IndexedDB) für Daten, PWA für offline.
-Geführte Audios sind Skripte aus kurzen Abschnitten. Gesprochen werden sie von der deutschen Gerätestimme; liegt zu einem Abschnitt eine Aufnahme vor, wird sie benutzt. Schlafklänge werden auf dem Gerät erzeugt.
+Geführte Audios sind Skripte aus kurzen Abschnitten. Gesprochen werden sie von einer ElevenLabs-Stimme (siehe README); fehlt eine Aufnahme, springt die deutsche Gerätestimme ein. Schlafklänge werden auf dem Gerät erzeugt.
 
 ## Nicht jetzt
 7-Tage-Programme, KI-Begleiter, Erinnerungen, Apple Health.

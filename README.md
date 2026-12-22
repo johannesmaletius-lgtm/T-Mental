@@ -51,7 +51,7 @@ Liegt die Aufnahme schon in `.aufnahmen/sounds/`, wird sie nur neu bearbeitet.
 
 | Ordner | Inhalt |
 |---|---|
-| `design/` | Entwürfe, Marke, Bilder (von ChatGPT) |
+| `design/` | Entwürfe, Marke, Bilder und Filme (von ChatGPT) |
 | `src/design/` | Farben, Glas, Schrift, Bewegung, Symbole, Bildzuordnung |
 | `src/ui/` | Seiten, Karten, Leiste, Knöpfe |
 | `src/features/` | Die Bereiche der App |

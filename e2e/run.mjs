@@ -96,6 +96,63 @@ const tests = {
       await page.context().close()
     }
   },
+  async 'Heute blüht beim Öffnen auf, einmal'(open) {
+    for (const [at, name] of [['2026-12-22T10:00:00', 'home-bloom'], ['2026-12-22T21:30:00', 'home-evening-bloom']]) {
+      const { page, tab, settle, shot } = await open({ at })
+      const film = page.locator('video')
+      assert.ok((await film.getAttribute('poster')).includes(`${name}-poster`), 'Startbild fehlt')
+      await page.waitForFunction(() => document.querySelector('video')?.currentTime > 1)
+      await shot(`41-${name}`)
+      await page.evaluate(() => { document.querySelector('video').currentTime = 4.6 })
+      await film.waitFor({ state: 'detached' })
+      await tab('Verlauf'); await settle(); await tab('Heute'); await settle()
+      assert.equal(await page.locator('video:not([loop])').count(), 0, 'blüht beim Tabwechsel noch einmal')
+
+      const leave = (hidden) => page.evaluate((hidden) => {
+        for (const [key, value] of [['hidden', hidden], ['visibilityState', hidden ? 'hidden' : 'visible']]) Object.defineProperty(document, key, { configurable: true, get: () => value })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }, hidden)
+      await leave(true); await page.waitForTimeout(300); await leave(false); await settle()
+      assert.equal(await page.locator('video:not([loop])').count(), 0, 'blüht nach einem kurzen Blick weg noch einmal')
+      await leave(true); await page.clock.fastForward(11_000); await leave(false)
+      await page.waitForFunction(() => document.querySelector('video:not([loop])')?.currentTime > 0.2)
+      await page.context().close()
+    }
+  },
+  async 'Bewegte Hintergründe laufen nur, wenn man sie sieht'(open) {
+    const { page, tab, settle, shot, swipe } = await open()
+    const running = () => page.evaluate(() => [...document.querySelectorAll('video')].filter((v) => !v.paused).map((v) => v.closest('[data-film]').querySelector('img').src.match(/([a-z-]+?)-[\w-]{8}\.webp/)[1]))
+    for (const [name, scene] of [['Tagebuch', 'journal'], ['Üben', 'practice'], ['Verlauf', 'history']]) {
+      await tab(name); await settle()
+      await page.waitForFunction(() => [...document.querySelectorAll('video[loop]')].some((v) => !v.paused && v.currentTime > 0.1))
+      assert.deepEqual(await running(), [scene])
+      await shot(`42-film-${scene}`)
+    }
+    await tab('Üben'); await settle()
+    assert.deepEqual(await running(), ['practice'])
+    await swipe([195, 520], [195, 80]); await settle()
+    assert.deepEqual(await running(), [], 'läuft weggescrollt weiter')
+    await tab('Üben'); await page.waitForTimeout(1200)
+    assert.deepEqual(await running(), ['practice'], 'läuft oben nicht weiter')
+    await page.getByRole('button', { name: /^Schlaf/ }).click(); await settle()
+    assert.deepEqual(await running(), [], 'läuft unter einer Seite weiter')
+    await page.getByRole('button', { name: 'Zurück', exact: true }).click(); await settle()
+    await page.getByRole('button', { name: /Kurz ankommen/ }).click(); await settle()
+    assert.deepEqual(await running(), [], 'läuft unter einer Übung weiter')
+  },
+  async 'Ohne Film bleibt das Bild stehen'(open) {
+    const { page, tab, settle } = await open()
+    const still = () => page.evaluate(() => document.querySelectorAll('video').length === 0 && [...document.querySelectorAll('[data-hero] img')].some((i) => i.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && i.naturalWidth > 0))
+    // Stromsparmodus: Das iPhone lehnt das Abspielen ab.
+    await page.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('', 'NotAllowedError')) })
+    await page.reload(); await settle()
+    assert.ok(await still(), 'Heute')
+    await tab('Tagebuch'); await settle()
+    assert.ok(await still(), 'Tagebuch')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.reload(); await settle()
+    assert.ok(await still(), 'Bewegung reduzieren')
+  },
   async 'Tastatur verdeckt das Textfeld nicht'(open) {
     const phone = { width: 440, height: 956, window: 894, top: 62, bottom: 34 }
     const top = 551 // Oberkante der Tastatur samt Leiste auf dem iPhone 16 Pro Max
@@ -436,7 +493,7 @@ const tests = {
     await page.evaluate(() => {
       window.played = []
       const play = HTMLMediaElement.prototype.play
-      HTMLMediaElement.prototype.play = function () { window.played.push(this.src); return play.call(this) }
+      HTMLMediaElement.prototype.play = function () { if (this.localName === 'audio') window.played.push(this.src); return play.call(this) }
     })
     await tab('Üben'); await settle()
     await page.getByRole('button', { name: /^Schlaf/ }).click(); await settle()
@@ -465,7 +522,7 @@ const tests = {
     await page.evaluate(() => {
       window.played = []
       const play = HTMLMediaElement.prototype.play
-      HTMLMediaElement.prototype.play = function () { window.element = this; window.played.push(this.src); return play.call(this) }
+      HTMLMediaElement.prototype.play = function () { if (this.localName === 'audio') { window.element = this; window.played.push(this.src) } return play.call(this) }
     })
     await tab('Üben'); await settle()
     await page.getByRole('button', { name: /^Schlaf/ }).click(); await settle()

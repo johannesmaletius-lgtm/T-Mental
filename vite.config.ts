@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
         disable: preview,
         registerType: 'prompt',
         includeAssets: ['icons/*.png'],
-        workbox: { globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2,mp3}'] },
+        workbox: { globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2,mp3,mp4}'] },
         manifest: {
           name: 'T-Mental',
           short_name: 'T-Mental',

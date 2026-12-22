@@ -33,13 +33,13 @@ const FALLBACKS = {
 
 export type SceneId = keyof typeof FALLBACKS
 
-const files = Object.entries(import.meta.glob<string>('../../design/art/**/*.{webp,png}', { eager: true, query: '?url', import: 'default' }))
-const byName = new Map<string, string>()
-for (const early of [true, false]) {
-  for (const [path, url] of files) {
-    if (path.includes('/vorlaeufig/') === early) byName.set(path.replace(/^.*\/|\.\w+$/g, ''), url)
-  }
+/** Dateiname → Adresse. Fertige Bilder überschreiben gleichnamige vorläufige. */
+export function indexArt(files: [path: string, url: string][]) {
+  const early = ([path]: [string, string]) => path.includes('/vorlaeufig/')
+  const name = (path: string) => path.replace(/^.*\/|\.\w+$/g, '')
+  return new Map([...files.filter(early), ...files.filter((f) => !early(f))].map(([path, url]) => [name(path), url]))
 }
+const byName = indexArt(Object.entries(import.meta.glob<string>('../../design/art/**/*.{webp,png}', { eager: true, query: '?url', import: 'default' })))
 
 /** Ein einzelnes Bild, `undefined`, solange es noch fehlt. */
 export const art = (name: string): string | undefined => byName.get(name)

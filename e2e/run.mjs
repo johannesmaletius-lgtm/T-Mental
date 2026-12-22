@@ -21,9 +21,9 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 const only = process.argv[2]
 
 /** Jeder Weg bekommt ein eigenes Gerät. `run` sammelt Fehler und das Fenster dazu. */
-const opener = (run) => async function open({ at = '2026-12-22T18:30:00', dark = false, onboard = true, device = 'iPhone 13', ua } = {}) {
+const opener = (run) => async function open({ at = '2026-12-22T18:30:00', onboard = true, device = 'iPhone 13', ua } = {}) {
   const { defaultBrowserType: _, ...phone } = devices[device]
-  const context = await browser.newContext({ ...phone, ...(ua === undefined ? { userAgent: undefined } : { userAgent: ua }), deviceScaleFactor: 1, locale: 'de-DE', timezoneId: 'Europe/Berlin', colorScheme: dark ? 'dark' : 'light', acceptDownloads: true })
+  const context = await browser.newContext({ ...phone, ...(ua === undefined ? { userAgent: undefined } : { userAgent: ua }), deviceScaleFactor: 1, locale: 'de-DE', timezoneId: 'Europe/Berlin', acceptDownloads: true })
   const page = await context.newPage()
   const { problems } = run
   Object.assign(run, { context, page })
@@ -304,10 +304,10 @@ const tests = {
     await page.reload()
     await page.getByRole('heading', { name: 'Wie geht’s dir heute?' }).waitFor()
   },
-  async 'Dunkel und kleines Gerät'(open) {
-    const { page, shot, tab, settle } = await open({ dark: true, device: 'iPhone SE' })
+  async 'Kleines Gerät'(open) {
+    const { page, shot, tab, settle } = await open({ device: 'iPhone SE' })
     await page.getByRole('radio', { name: 'Gut', exact: true }).click(); await settle()
-    await shot('29-dunkel-klein')
+    await shot('29-heute-klein')
     for (const t of ['Tagebuch', 'Üben', 'Verlauf', 'Heute']) {
       await tab(t); await settle()
       const wide = await page.evaluate(() => [...document.querySelectorAll('main')].filter((m) => m.scrollWidth > m.clientWidth + 1).length)

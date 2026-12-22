@@ -145,7 +145,7 @@ export function Scale({ label, labels = ENERGY_LABELS, value, onChange }: { labe
   )
 }
 
-export function MoodPicker({ value, onChange, size = 46 }: { value: Level | null; onChange: (v: Level) => void; size?: number }) {
+export function MoodPicker({ value, onChange }: { value: Level | null; onChange: (v: Level) => void }) {
   const options = MOODS.map((m) => ({ value: m.level, label: m.label }))
   return (
     <div role="radiogroup" aria-label="Stimmung" className={s.moods} data-chosen={value ?? undefined} onKeyDown={radioKeys(options, value, onChange)}>
@@ -164,7 +164,7 @@ export function MoodPicker({ value, onChange, size = 46 }: { value: Level | null
           }}
         >
           <span>
-            <MoodGlyph level={o.value} size={size} />
+            <MoodGlyph level={o.value} line />
           </span>
           <span>{o.label}</span>
         </button>

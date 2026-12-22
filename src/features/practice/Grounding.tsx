@@ -59,7 +59,7 @@ function Exercise() {
 
 export function GroundingSheet({ item }: { item: ModalItem }) {
   return (
-    <Sheet item={item} size="full" title="5-4-3-2-1">
+    <Sheet item={item} size="full" scene="grounding" hero="m" title="5-4-3-2-1">
       <Exercise />
     </Sheet>
   )

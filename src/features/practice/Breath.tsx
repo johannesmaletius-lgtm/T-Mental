@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { chime, primeChimes, stopChime } from '../../audio/chime'
 import { breathingById } from '../../content/breathing'
 import { prefersReducedMotion } from '../../design/motion'
+import { art } from '../../design/scenes'
 import { phaseAt, roundSeconds, type BreathPattern } from '../../lib/breathing'
 import type { ModalItem } from '../../nav/nav'
 import { Stepper, tick } from '../../ui/controls'
@@ -10,6 +11,8 @@ import { useStopwatch, useWakeLock } from '../../ui/hooks'
 import { Sheet } from '../../ui/Sheet'
 import s from './practice.module.css'
 import { Finished, PlayButton, useSessionLog } from './shared'
+
+const orb = art('orb')
 
 export function BreathPlayer({ pattern, autoStart = false }: { pattern: BreathPattern; autoStart?: boolean }) {
   const [rounds, setRounds] = useState(pattern.rounds)
@@ -48,7 +51,8 @@ export function BreathPlayer({ pattern, autoStart = false }: { pattern: BreathPa
     <div className={s.player}>
       <div className={s.middle}>
         <div className={s.circle}>
-          <motion.div className={s.orb} style={{ scale, opacity }} />
+          <motion.div className={s.ripples} style={{ scale }} />
+          <motion.div className={s.orb} style={{ scale, opacity, backgroundImage: orb && `url(${orb})` }} />
           {started && <span className={s.count} aria-hidden="true">{view.remaining}</span>}
         </div>
         <p className={s.phase} role="status">{started ? (running ? view.phase.label : 'Pause') : 'Bereit?'}</p>
@@ -74,7 +78,7 @@ export function BreathPlayer({ pattern, autoStart = false }: { pattern: BreathPa
 export function BreathSheet({ item, id }: { item: ModalItem; id: string }) {
   const pattern = breathingById(id)
   return (
-    <Sheet item={item} size="full" title={pattern.name}>
+    <Sheet item={item} size="full" scene="breath" title={pattern.name}>
       <BreathPlayer pattern={pattern} />
     </Sheet>
   )

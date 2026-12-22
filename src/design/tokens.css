@@ -1,48 +1,65 @@
 /*
- * T-Mental – Gestaltungswerte
- * ───────────────────────────
- * Hier entsteht der Look. Alle Farben, Schriften, Abstände und Rundungen der App
- * kommen aus dieser Datei. Bewegungen stehen in motion.ts, Symbole in icons.tsx,
- * Stimmungszeichen in MoodGlyph.tsx.
- *
- * Aktuell absichtlich neutral grau.
+ * T-Mental – Gestaltungswerte (Liquid Glass)
+ * ──────────────────────────────────────────
+ * Alle Farben, Schriften, Abstände und Rundungen der App kommen aus dieser Datei.
+ * Bewegungen stehen in motion.ts, Symbole in icons.tsx, Stimmungszeichen in MoodGlyph.tsx,
+ * Bilder in scenes.ts. Vorlage: design/concepts/11 bis 16 und design/brand/.
  */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* Flächen */
-  --color-bg: #f2f2f2;
-  --color-surface: #ffffff;
-  --color-fill: #e9e9e9;
-  --color-fill-strong: #dcdcdc;
-  --color-bar: rgb(250 250 250 / 0.82);
-  --color-scrim: rgb(0 0 0 / 0.32);
-  /* Hinter der App, sichtbar über großen Karten */
-  --color-behind: #000000;
+  /* Grund. --backdrop liegt hinter jeder Seite, das Bild der Seite darüber. */
+  --color-bg: #174344;
+  --backdrop:
+    radial-gradient(90% 34% at 96% 74%, rgb(234 177 154 / 0.2), transparent 72%),
+    radial-gradient(80% 30% at 4% 92%, rgb(137 196 188 / 0.2), transparent 72%),
+    linear-gradient(#2f6362, #1d4d4d 46%, #123a3c);
+  --color-behind: #071f21;
+  --color-bar: rgb(22 66 67 / 0.7);
+  --color-scrim: rgb(4 24 26 / 0.58);
+
+  /* Glas: Füllung und Lichtkante gehören immer zusammen */
+  --glass:
+    radial-gradient(70% 90% at 100% 100%, rgb(240 184 160 / 0.13), transparent 70%),
+    linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.07));
+  --glass-strong:
+    radial-gradient(60% 120% at 88% 110%, rgb(244 190 166 / 0.4), transparent 70%),
+    linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.14));
+  --edge:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.42),
+    inset 0 -1px 0.5px rgb(255 226 210 / 0.26),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 0 20px rgb(255 255 255 / 0.06);
+
+  /* Deckende und halbe Flächen */
+  --color-surface: #2c5b5b;
+  --color-fill: rgb(255 255 255 / 0.11);
+  --color-fill-strong: rgb(255 255 255 / 0.24);
 
   /* Schrift und Linien */
-  --color-text: #161616;
-  --color-text-2: #5f5f5f;
-  --color-text-3: #6e6e6e;
-  --color-line: #e2e2e2;
+  --color-text: #f7f8f2;
+  --color-text-2: rgb(240 246 240 / 0.86);
+  --color-text-3: rgb(240 246 240 / 0.66);
+  --color-line: rgb(255 255 255 / 0.13);
 
-  /* Akzent: wichtigste Knöpfe, aktive Auswahl, Fortschritt */
-  --color-accent: #161616;
-  --color-on-accent: #ffffff;
-  --color-danger: #b3261e;
+  /* Akzent: aktive Auswahl, Fortschritt, Kurve. Pfirsich ist der einzige warme Ton. */
+  --color-accent: #f9e3d3;
+  --color-on-accent: #0f3335;
+  --glow: 0 0 26px rgb(244 180 150 / 0.55);
+  --color-danger: #ffb8a8;
 
-  /* Stimmung 1 (schlecht) bis 5 (sehr gut) */
-  --mood-1: #c9c9c9;
-  --mood-2: #a8a8a8;
-  --mood-3: #858585;
-  --mood-4: #5e5e5e;
-  --mood-5: #2b2b2b;
-  --mood-on-1: #161616;
-  --mood-on-2: #161616;
-  --mood-on-3: #161616;
-  --mood-on-4: #ffffff;
-  --mood-on-5: #ffffff;
+  /* Stimmung 1 bis 5, von tiefem Wasser bis zu warmem Licht. Nie ohne Zeichen oder Wort. */
+  --mood-1: #3f7476;
+  --mood-2: #6b9896;
+  --mood-3: #9fbcb3;
+  --mood-4: #d6d5c3;
+  --mood-5: #fbe3d2;
+  --mood-on-1: #ffffff;
+  --mood-on-2: #0b2b2d;
+  --mood-on-3: #0b2b2d;
+  --mood-on-4: #0b2b2d;
+  --mood-on-5: #0b2b2d;
 
   /* Schrift */
   --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -52,13 +69,13 @@
   --text-m: 1rem;
   --text-l: 1.2rem;
   --text-xl: 1.65rem;
-  --text-2xl: 2rem;
+  --text-2xl: 2.15rem;
   --text-3xl: 3.4rem;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-bold: 600;
-  --weight-display: 700;
-  --leading-tight: 1.15;
+  --weight-display: 650;
+  --leading-tight: 1.12;
   --leading-body: 1.45;
 
   /* Abstände */
@@ -72,20 +89,24 @@
   --space-8: 64px;
   --gutter: 20px;
 
+  /* Freier Raum über der Überschrift, in dem das Bild wirkt */
+  --hero-l: min(66vw, 34vh, 340px);
+  --hero-m: min(52vw, 25vh, 270px);
+  --hero-s: min(22vw, 11vh, 120px);
+
   /* Formen */
-  --radius-s: 10px;
-  --radius-m: 16px;
-  --radius-l: 24px;
-  --radius-sheet: 28px;
+  --radius-s: 12px;
+  --radius-m: 20px;
+  --radius-l: 28px;
+  --radius-sheet: 34px;
   --radius-full: 999px;
-  --shadow-card: none;
-  --shadow-float: 0 6px 24px rgb(0 0 0 / 0.12);
-  --shadow-sheet: 0 -8px 40px rgb(0 0 0 / 0.14);
-  --blur-bar: saturate(1.6) blur(20px);
+  --shadow-float: 0 10px 30px rgb(4 26 28 / 0.34);
+  --shadow-sheet: 0 -12px 50px rgb(4 26 28 / 0.5);
+  --blur-bar: saturate(1.5) blur(18px);
 
   /* Größen */
   --tap: 44px;
-  --tabbar: 60px;
+  --tabbar: 64px;
   --content: 560px;
 
   /* Von der App gesetzt, nicht ändern */
@@ -94,37 +115,11 @@
   --keyboard: 0px;
 }
 
-/* Dunkel. main.tsx setzt data-theme immer auf „light“ oder „dark“. */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-
-  --color-bg: #0e0e0e;
-  --color-surface: #1b1b1b;
-  --color-fill: #2a2a2a;
-  --color-fill-strong: #383838;
-  --color-bar: rgb(30 30 30 / 0.8);
-  --color-scrim: rgb(0 0 0 / 0.55);
-
-  --color-text: #f3f3f3;
-  --color-text-2: #ababab;
-  --color-text-3: #979797;
-  --color-line: #2c2c2c;
-
-  --color-accent: #f3f3f3;
-  --color-on-accent: #161616;
-  --color-danger: #ff8a80;
-
-  --mood-1: #474747;
-  --mood-2: #636363;
-  --mood-3: #8a8a8a;
-  --mood-4: #b4b4b4;
-  --mood-5: #e8e8e8;
-  --mood-on-1: #ffffff;
-  --mood-on-2: #ffffff;
-  --mood-on-3: #161616;
-  --mood-on-4: #161616;
-  --mood-on-5: #161616;
-
-  --shadow-float: 0 6px 24px rgb(0 0 0 / 0.5);
-  --shadow-sheet: 0 -8px 40px rgb(0 0 0 / 0.5);
+/* Kleine iPhones: weniger Bild, damit die Stimmung ohne Scrollen sichtbar bleibt */
+@media (max-height: 700px) {
+  :root {
+    --hero-l: min(48vw, 20vh);
+    --hero-m: min(40vw, 16vh);
+    --text-2xl: 1.8rem;
+  }
 }

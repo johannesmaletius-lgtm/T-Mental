@@ -2,9 +2,9 @@
 .layer {
   position: absolute;
   inset: 0;
-  background: var(--color-bg);
+  background: var(--backdrop), var(--color-bg);
   /* Waagerecht gehört der Zurück-Geste, senkrecht dem Scrollen. */
   touch-action: pan-y;
   will-change: transform;
 }
-.shade { position: absolute; inset: 0; background: #000; pointer-events: none; z-index: 5; }
+.shade { position: absolute; inset: 0; background: var(--color-behind); pointer-events: none; z-index: 5; }

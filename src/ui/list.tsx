@@ -47,6 +47,22 @@ export function Row({ title, detail, icon, lead, trail, danger, onClick }: RowPr
   return onClick ? <button type="button" className={s.row} onClick={onClick}>{inner}</button> : <div className={s.row}>{inner}</div>
 }
 
+/** Übung mit Bild. Ohne Bild bleibt es bei Glas und Symbol. */
+export function Pill({ title, detail, icon, image, trail, onClick }: Pick<RowProps, 'title' | 'detail' | 'trail'> & { icon: IconName; image?: string; onClick: () => void }) {
+  return (
+    <button type="button" className={s.pill} onClick={onClick}>
+      {image && <img src={image} alt="" draggable={false} />}
+      <span className={s.lead}><Icon name={icon} size={22} /></span>
+      <span className={s.texts}>
+        <strong>{title}</strong>
+        {detail && <small>{detail}</small>}
+      </span>
+      {trail && <span className={s.trail}>{trail}</span>}
+    </button>
+  )
+}
+export const Pills = ({ children }: { children: ReactNode }) => <div className={s.pills}>{children}</div>
+
 export function Empty({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
   return (
     <div className={s.empty}>

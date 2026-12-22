@@ -23,6 +23,8 @@ function Editor({ entry }: { entry: Entry }) {
   }
   return (
     <Screen
+      scene="journal"
+      hero="m"
       title={ENTRY_KINDS[entry.kind].title}
       subtitle={`${formatDay(entry.date)}, ${formatTime(entry.createdAt)} Uhr`}
       actions={<IconButton icon="trash" label="Eintrag löschen" onClick={() => void remove()} />}
@@ -35,5 +37,5 @@ function Editor({ entry }: { entry: Entry }) {
 export function EntryScreen({ id }: { id: string }) {
   const entry = useOnce(() => getEntry(id))
   if (entry) return <Editor entry={entry} />
-  return <Screen title="">{entry === null && <Empty title="Nicht mehr da" text="Dieser Eintrag wurde gelöscht." />}</Screen>
+  return <Screen scene="journal" hero="m" title="">{entry === null && <Empty title="Nicht mehr da" text="Dieser Eintrag wurde gelöscht." />}</Screen>
 }

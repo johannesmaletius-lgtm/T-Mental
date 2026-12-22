@@ -36,11 +36,10 @@ export function SettingsScreen() {
   }
 
   return (
-    <Screen title="Einstellungen">
+    <Screen title="Einstellungen" headline="Dein Raum." subtitle="So, wie es für dich passt." scene="settings" hero="l">
       <TextField label="Wie heißt du?" value={settings.name} onChange={(name) => setSettings({ name })} placeholder="Freiwillig" maxLength={40} />
 
-      <Section title="Aussehen und Ton">
-        <Segmented label="Aussehen" options={[{ value: 'system', label: 'Automatisch' }, { value: 'light', label: 'Hell' }, { value: 'dark', label: 'Dunkel' }]} value={settings.theme} onChange={(theme) => setSettings({ theme })} />
+      <Section title="Ton">
         <Group>
           <Row title="Töne bei Übungen" detail="Gong und leise Hinweise beim Atmen" trail={<Toggle label="Töne bei Übungen" checked={settings.chimes} onChange={(chimes) => setSettings({ chimes })} />} />
         </Group>

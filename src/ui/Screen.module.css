@@ -5,11 +5,11 @@
   top: 0;
   left: 0;
   right: 0;
-  padding: var(--safe-top) var(--space-2) 0;
+  padding: var(--safe-top) var(--space-4) 0;
   display: grid;
   grid-template-columns: 1fr minmax(0, auto) 1fr;
   align-items: center;
-  height: calc(52px + var(--safe-top));
+  height: calc(60px + var(--safe-top));
 }
 .bar::before {
   content: '';
@@ -28,7 +28,11 @@
 .screen[data-scrolled] .small { opacity: 1; transform: none; }
 .start { justify-self: start; display: flex; align-items: center; }
 .end { justify-self: end; display: flex; align-items: center; }
+.start button, .end button { background: var(--glass); box-shadow: var(--edge); }
+.brand { transition: opacity 0.2s ease; }
+.screen[data-scrolled] .brand { opacity: 0; }
 .scroller {
+  position: relative;
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
@@ -38,11 +42,13 @@
 }
 .content {
   min-height: 100%;
-  padding: calc(52px + var(--safe-top)) var(--gutter) calc(var(--tabbar) + var(--space-7) + max(var(--safe-bottom), var(--keyboard)));
+  padding: calc(60px + var(--safe-top)) var(--gutter) calc(var(--tabbar) + var(--space-7) + max(var(--safe-bottom), var(--keyboard)));
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
 }
-.titleBlock { padding-top: var(--space-1); }
-.title { font-size: var(--text-2xl); font-weight: var(--weight-display); }
+.content[data-hero='l'] .titleBlock { padding-top: var(--hero-l); }
+.content[data-hero='m'] .titleBlock { padding-top: var(--hero-m); }
+.content[data-hero='s'] .titleBlock { padding-top: var(--hero-s); }
+.title { font-size: var(--text-2xl); font-weight: var(--weight-display); letter-spacing: -0.02em; text-shadow: 0 1px 18px rgb(8 40 42 / 0.35); }
 .subtitle { margin-top: var(--space-1); color: var(--color-text-2); }

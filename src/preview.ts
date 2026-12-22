@@ -21,7 +21,7 @@ const STORIES = [
 export async function setUpPreview() {
   const db = new Database({ indexedDB: new IDBFactory(), IDBKeyRange })
   setDatabase(db)
-  setSettings({ onboarded: true })
+  setSettings({ onboarded: location.hash !== '#start' })
 
   const today = dayKey()
   const days: Day[] = []

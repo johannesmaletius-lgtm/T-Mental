@@ -31,7 +31,7 @@ export function DayScreen({ date }: { date: DayKey }) {
   const texts = day && ([['Mein Tag', day.story], ['Gut war', day.good], ['Mitgenommen', day.tomorrow], ['Notiz', day.note]] as const).filter(([, t]) => t.trim())
 
   return (
-    <Screen title={title} subtitle={long === title ? undefined : long} actions={day && day.updatedAt > 0 && <IconButton icon="trash" label="Tag löschen" onClick={() => void remove()} />}>
+    <Screen scene="day" hero="m" title={title} subtitle={long === title ? undefined : long} actions={day && day.updatedAt > 0 && <IconButton icon="trash" label="Tag löschen" onClick={() => void remove()} />}>
       {day && texts && (
         <>
           <Group>

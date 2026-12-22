@@ -60,7 +60,7 @@ export function HistoryScreen() {
   }, [days, entries, sessions, range, today])
 
   return (
-    <Screen tab="history" title="Verlauf">
+    <Screen tab="history" title="Verlauf" headline="Dein Weg." scene="history" hero="l">
       {view && days && (
         <>
           <Segmented label="Zeitraum" options={RANGES} value={range} onChange={setRange} />

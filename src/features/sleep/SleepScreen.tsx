@@ -6,13 +6,14 @@ import { SOUND_TIMERS, SOUNDS } from '../../content/sounds'
 import { useDays } from '../../data/hooks'
 import type { Day } from '../../data/types'
 import { Icon } from '../../design/icons'
+import { art } from '../../design/scenes'
 import { addDays, formatLongDay, WEEKDAYS, weekday } from '../../lib/dates'
 import { openModal } from '../../nav/nav'
 import { Segmented } from '../../ui/controls'
 import { useToday } from '../../ui/hooks'
-import { Card, Group, Row, Section } from '../../ui/list'
+import { Card, Group, Pill, Pills, Row, Section } from '../../ui/list'
 import { Screen } from '../../ui/Screen'
-import { ExerciseRow } from '../practice/PracticeScreen'
+import { ExercisePill } from '../practice/PracticeScreen'
 import { formatHours } from '../today/SleepSheet'
 import s from './sleep.module.css'
 
@@ -53,13 +54,15 @@ export function SleepScreen() {
   const slept = days?.find((d) => d.date === today)?.sleepHours ?? null
 
   return (
-    <Screen title="Schlaf" subtitle="Langsam runterkommen">
+    <Screen scene="sleep" hero="l" title="Schlaf" subtitle="Langsam runterkommen">
       <Section title="Klänge">
         <div className={s.sounds}>
           {SOUNDS.map((x) => {
             const on = kind === x.id
+            const image = art(`sound-${x.id}`)
             return (
               <button key={x.id} type="button" className={s.sound} aria-pressed={on} onClick={() => (on ? stopSound() : startSound(x.id, minutes))}>
+                {image && <img src={image} alt="" draggable={false} />}
                 <Icon name={on ? 'pause' : 'play'} />
                 <span>
                   <strong>{x.name}</strong>
@@ -81,13 +84,13 @@ export function SleepScreen() {
       </Section>
 
       <Section title="Zum Einschlafen">
-        <Group>
+        <Pills>
           {GUIDED.filter((g) => g.place === 'sleep').map((g) => (
-            <ExerciseRow key={g.id} exercise={{ kind: 'audio', id: g.id }} />
+            <ExercisePill key={g.id} exercise={{ kind: 'audio', id: g.id }} />
           ))}
-          <ExerciseRow exercise={{ kind: 'breath', id: '478' }} />
-          <Row icon="edit" title="Gedanken parken" detail="Aufschreiben und bis morgen vergessen" onClick={() => openModal({ name: 'compose', kind: 'parked' })} />
-        </Group>
+          <ExercisePill exercise={{ kind: 'breath', id: '478' }} />
+          <Pill icon="edit" image={art('card-park')} title="Gedanken parken" detail="Aufschreiben und bis morgen vergessen" onClick={() => openModal({ name: 'compose', kind: 'parked' })} />
+        </Pills>
       </Section>
 
       <Section title="Wie du schläfst">

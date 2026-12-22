@@ -1,7 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { setSettings, useSettings } from '../../data/settings'
+import { Brand } from '../../design/Brand'
 import { motionTokens } from '../../design/motion'
+import { Scene } from '../../design/Scene'
+import type { SceneId } from '../../design/scenes'
 import { isInstalled, isIOS } from '../../platform'
 import { Button, TextField } from '../../ui/controls'
 import { useImport } from '../settings/ImportButton'
@@ -15,10 +18,13 @@ type Page = 'install' | 'welcome' | 'private' | 'name'
  */
 const PAGES: Page[] = [...(isIOS && !isInstalled() ? (['install'] as const) : []), 'welcome', 'private', 'name']
 
+const SCENES: Record<Page, SceneId> = { install: 'welcome', welcome: 'welcome', private: 'private', name: 'mood' }
+
 export function Onboarding() {
   const [index, setIndex] = useState(0)
   const { name } = useSettings()
   const heading = useRef<HTMLHeadingElement>(null)
+  const root = useRef<HTMLElement>(null)
   const start = () => setSettings({ onboarded: true })
   const { pick, input } = useImport(start)
   const page = PAGES[index]
@@ -29,7 +35,9 @@ export function Onboarding() {
   }, [index])
 
   return (
-    <main className={s.root}>
+    <main className={s.root} ref={root}>
+      <Scene key={SCENES[page]} id={SCENES[page]} scroller={root} />
+      <div className={s.brand}><Brand /></div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={page} className={s.page} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={motionTokens.fade}>
           {page === 'install' && (

@@ -1,0 +1,51 @@
+/*
+ * Bilder der App
+ * ──────────────
+ * Fertige Bilder liegen in design/art/ und heißen wie unten, z. B. design/art/sleep.webp.
+ * Datei ablegen genügt, die App nimmt sie beim nächsten Bauen von selbst.
+ *
+ * Fehlt ein Bild, springt das nächste aus der Reihe ein. Was in design/art/vorlaeufig/ liegt,
+ * ist aus den Entwürfen ausgeschnitten und wird vom gleichnamigen fertigen Bild ersetzt.
+ */
+const FALLBACKS = {
+  home: [],
+  'home-evening': ['home'],
+  mood: [],
+  'close-day': ['mood'],
+  journal: [],
+  learning: ['journal'],
+  gratitude: ['journal'],
+  thought: ['discover'],
+  park: ['journal'],
+  practice: ['discover'],
+  breath: [],
+  listen: [],
+  silence: ['breath'],
+  grounding: ['discover'],
+  done: ['mood'],
+  sleep: ['breath'],
+  history: ['profile'],
+  day: ['journal'],
+  settings: ['profile'],
+  welcome: ['home'],
+  private: ['profile'],
+} satisfies Record<string, string[]>
+
+export type SceneId = keyof typeof FALLBACKS
+
+const files = Object.entries(import.meta.glob<string>('../../design/art/**/*.{webp,png}', { eager: true, query: '?url', import: 'default' }))
+const byName = new Map<string, string>()
+for (const early of [true, false]) {
+  for (const [path, url] of files) {
+    if (path.includes('/vorlaeufig/') === early) byName.set(path.replace(/^.*\/|\.\w+$/g, ''), url)
+  }
+}
+
+/** Ein einzelnes Bild, `undefined`, solange es noch fehlt. */
+export const art = (name: string): string | undefined => byName.get(name)
+
+/** Hintergrund einer Seite und, falls vorhanden, die freigestellte Ebene davor (`<name>-front`). */
+export function sceneArt(id: SceneId) {
+  const name = [id, ...FALLBACKS[id]].find((n) => byName.has(n))
+  return { back: name && art(name), front: name && art(`${name}-front`) }
+}

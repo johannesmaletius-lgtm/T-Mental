@@ -12,13 +12,14 @@ import { closeModal, type ModalItem } from '../../nav/nav'
 import { Button, Field, MoodPicker, Scale, TextArea } from '../../ui/controls'
 import { useAutosave } from '../../ui/hooks'
 import { Group, Row } from '../../ui/list'
-import { Sheet } from '../../ui/Sheet'
+import { Sheet, useSheetScene } from '../../ui/Sheet'
 import { Steps } from '../../ui/Steps'
 import { LearningFields } from '../journal/EntryForm'
 import s from './today.module.css'
 
 function Finished({ onClose }: { onClose: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null)
+  useSheetScene('done')
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   const next = exerciseInfo({ kind: 'audio', id: 'letgo' })
   return (
@@ -63,7 +64,7 @@ function Flow({ start, learned, onClose }: { start: Day; learned: LearningEntry 
           filled: day.mood !== null,
           content: (
             <>
-              <MoodPicker value={day.mood} onChange={(mood) => void saveDay(date, { mood })} size={52} />
+              <MoodPicker value={day.mood} onChange={(mood) => void saveDay(date, { mood })} />
               <Field label="Und deine Energie?">
                 <Scale label="Energie" value={day.energy} onChange={(energy) => void saveDay(date, { energy })} />
               </Field>
@@ -110,7 +111,7 @@ export function CloseDaySheet({ item, date }: { item: ModalItem; date: DayKey })
   const learned = useRef<LearningEntry | null>(undefined)
   if (entries && learned.current === undefined) learned.current = entries.findLast((e): e is LearningEntry => e.kind === 'learning') ?? null
   return (
-    <Sheet item={item} size="full" title={formatDay(date)}>
+    <Sheet item={item} size="full" title={formatDay(date)} scene="close-day" hero="m">
       {day && learned.current !== undefined && <Flow start={day} learned={learned.current} onClose={() => closeModal(item.key)} />}
     </Sheet>
   )

@@ -3,7 +3,6 @@ import { createStore } from '../lib/store'
 export interface Settings {
   onboarded: boolean
   name: string
-  theme: 'system' | 'light' | 'dark'
   /** Leise Töne bei Übungen */
   chimes: boolean
   /** Sprechtempo der geführten Audios */
@@ -13,7 +12,6 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   name: '',
-  theme: 'system',
   chimes: true,
   speechRate: 0.9,
   lastBackupAt: null,
@@ -28,7 +26,6 @@ export function cleanSettings(raw: unknown): Settings {
   return {
     onboarded: typeof r.onboarded === 'boolean' ? r.onboarded : d.onboarded,
     name: typeof r.name === 'string' ? r.name.slice(0, 40) : d.name,
-    theme: r.theme === 'light' || r.theme === 'dark' ? r.theme : d.theme,
     chimes: typeof r.chimes === 'boolean' ? r.chimes : d.chimes,
     speechRate: typeof r.speechRate === 'number' && r.speechRate >= 0.5 && r.speechRate <= 1.5 ? r.speechRate : d.speechRate,
     lastBackupAt: typeof r.lastBackupAt === 'number' ? r.lastBackupAt : d.lastBackupAt,

@@ -2,12 +2,12 @@ import { BREATHING } from '../../content/breathing'
 import { exerciseInfo } from '../../content/exercises'
 import { GUIDED } from '../../content/guided'
 import type { ExerciseRef } from '../../lib/recommend'
-import { Group, Row, Section } from '../../ui/list'
+import { Pill, Pills, Section } from '../../ui/list'
 import { Screen } from '../../ui/Screen'
 
-export function ExerciseRow({ exercise }: { exercise: ExerciseRef }) {
+export function ExercisePill({ exercise }: { exercise: ExerciseRef }) {
   const info = exerciseInfo(exercise)
-  return <Row icon={info.icon} title={info.title} detail={info.hint} trail={info.length} onClick={info.open} />
+  return <Pill icon={info.icon} image={info.image} title={info.title} detail={info.hint} trail={info.length} onClick={info.open} />
 }
 
 const SECTIONS: { title: string; exercises: ExerciseRef[] }[] = [
@@ -19,14 +19,14 @@ const SECTIONS: { title: string; exercises: ExerciseRef[] }[] = [
 
 export function PracticeScreen() {
   return (
-    <Screen tab="practice" title="Üben">
+    <Screen tab="practice" title="Üben" headline="Was brauchst du heute?" subtitle="In deinem Tempo." scene="practice" hero="l">
       {SECTIONS.map((section) => (
         <Section key={section.title} title={section.title}>
-          <Group>
+          <Pills>
             {section.exercises.map((e) => (
-              <ExerciseRow key={JSON.stringify(e)} exercise={e} />
+              <ExercisePill key={JSON.stringify(e)} exercise={e} />
             ))}
-          </Group>
+          </Pills>
         </Section>
       ))}
     </Screen>

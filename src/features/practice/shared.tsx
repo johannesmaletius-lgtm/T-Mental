@@ -9,6 +9,7 @@ import { Icon } from '../../design/icons'
 import { motionTokens } from '../../design/motion'
 import { closeModal } from '../../nav/nav'
 import { Button, ChipRow, Field } from '../../ui/controls'
+import { useSheetScene } from '../../ui/Sheet'
 import s from './practice.module.css'
 
 /** Trägt die Übung beim Verlassen ein. */
@@ -26,10 +27,11 @@ export function PlayButton({ playing, onClick }: { playing: boolean; onClick: ()
 
 export function Finished({ text = 'Nimm dir einen Moment, bevor es weitergeht.' }: { text?: string }) {
   const heading = useRef<HTMLHeadingElement>(null)
+  useSheetScene('done')
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   return (
     <motion.div className={s.player} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={motionTokens.step}>
-      <div className={s.middle}>
+      <div className={`${s.middle} ${s.low}`}>
         <h3 ref={heading} tabIndex={-1} className={s.phase}>Geschafft.</h3>
         <p className={s.note}>{text}</p>
       </div>

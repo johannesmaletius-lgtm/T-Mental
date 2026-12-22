@@ -31,7 +31,7 @@ function Player({ session }: { session: GuidedSession }) {
   if (status === 'done') return <Finished text={session.place === 'sleep' ? 'Schlaf gut.' : undefined} />
   return (
     <div className={s.player}>
-      <div className={s.middle}>
+      <div className={`${s.middle} ${s.low}`}>
         <div className={s.caption} role="status">
           <AnimatePresence mode="wait" initial={false}>
             <motion.p key={status === 'idle' ? 'hint' : index} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={motionTokens.fade}>
@@ -59,7 +59,7 @@ function Player({ session }: { session: GuidedSession }) {
 export function AudioSheet({ item, id }: { item: ModalItem; id: string }) {
   const session = guidedById(id)
   return (
-    <Sheet item={item} size="full" title={session.name}>
+    <Sheet item={item} size="full" scene="listen" title={session.name}>
       <Player session={session} />
     </Sheet>
   )

@@ -36,7 +36,7 @@ function Timer() {
     <div className={s.player}>
       {phase === 'setup' ? (
         <>
-          <div className={s.middle}>
+          <div className={`${s.middle} ${s.low}`}>
             <p className={s.phase}>Einfach nur sitzen.</p>
             <p className={s.note}>Ein Gong am Anfang, einer am Ende.</p>
           </div>
@@ -60,7 +60,7 @@ function Timer() {
         </>
       ) : (
         <>
-          <div className={s.middle}>
+          <div className={`${s.middle} ${s.low}`}>
             <p className={s.time} role="timer">{formatClock(left)}</p>
           </div>
           <div className={s.setup}>
@@ -76,7 +76,7 @@ function Timer() {
 
 export function MeditationSheet({ item }: { item: ModalItem }) {
   return (
-    <Sheet item={item} size="full" title="Stille">
+    <Sheet item={item} size="full" scene="silence" title="Stille">
       <Timer />
     </Sheet>
   )

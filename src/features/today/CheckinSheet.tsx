@@ -2,7 +2,7 @@ import { FEELINGS, INFLUENCES } from '../../content/feelings'
 import { getDay, saveDay } from '../../data/days'
 import { useDay, useOnce } from '../../data/hooks'
 import type { Day, DayKey } from '../../data/types'
-import { formatDay } from '../../lib/dates'
+import { dayKey, formatDay } from '../../lib/dates'
 import { closeModal, type ModalItem } from '../../nav/nav'
 import { Button, Chips, Field, MoodPicker, Scale, TextArea } from '../../ui/controls'
 import { useAutosave } from '../../ui/hooks'
@@ -21,14 +21,18 @@ export function CheckinSheet({ item, date }: { item: ModalItem; date: DayKey }) 
   const heavyFirst = day?.mood != null && day.mood <= 2
   const feelings = heavyFirst ? [...FEELINGS].sort((a, b) => Number(b.tone === 'heavy') - Number(a.tone === 'heavy')) : FEELINGS
   return (
-    <Sheet item={item} title={formatDay(date)} end={<Button variant="plain" onClick={() => closeModal(item.key)}>Fertig</Button>}>
+    <Sheet item={item} title={formatDay(date)} scene="mood" hero="m" end={<Button variant="plain" onClick={() => closeModal(item.key)}>Fertig</Button>}>
       {day && loaded && (
         <div className={s.form}>
+          <div className={s.intro}>
+            <h3>{date === dayKey() ? 'Wie fühlst du dich gerade?' : 'Wie ging es dir?'}</h3>
+            <p>Alles darf da sein.</p>
+          </div>
           <MoodPicker value={day.mood} onChange={(mood) => void saveDay(date, { mood })} />
           <Field label="Energie">
             <Scale label="Energie" value={day.energy} onChange={(energy) => void saveDay(date, { energy })} />
           </Field>
-          <Field label="Wie fühlst du dich?">
+          <Field label="Was ist gerade da?">
             <Chips label="Gefühle" options={feelings} value={day.feelings} onChange={(v) => void saveDay(date, { feelings: v })} />
           </Field>
           <Field label="Was spielt eine Rolle?">

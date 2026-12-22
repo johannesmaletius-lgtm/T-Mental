@@ -1,29 +1,51 @@
 .player { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: var(--space-5); text-align: center; }
 .middle { flex: 1; width: 100%; display: grid; place-content: center; justify-items: center; gap: var(--space-6); }
+/* Text steht unter dem Motiv, nicht darauf */
+.low { align-content: end; }
 .controls { display: flex; align-items: center; justify-content: center; gap: var(--space-4); }
-.big { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); transition: transform 0.18s ease; }
+.big { width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%; background: var(--glass-strong); box-shadow: var(--edge), var(--shadow-float); transition: transform 0.18s ease; }
 .big:active { transform: scale(0.93); }
+.controls button:not(.big) { width: 58px; height: 58px; background: var(--glass); box-shadow: var(--edge); }
 .note { color: var(--color-text-2); font-size: var(--text-s); }
 
-/* Atemkreis: --breath läuft von 0 (leer) bis 1 (voll) */
-.circle { position: relative; width: min(72vw, 38vh, 320px); aspect-ratio: 1; display: grid; place-items: center; }
-.circle::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.500px solid var(--color-fill-strong); }
-.orb { position: absolute; inset: 0; border-radius: 50%; background: var(--color-accent); }
-.count { position: relative; color: var(--color-on-accent); font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--weight-display); font-variant-numeric: tabular-nums; line-height: 1; }
+/* Glaskugel, die mit dem Atem wächst. Wellen laufen um sie herum aus. */
+.circle { position: relative; width: min(64vw, 32vh, 290px); aspect-ratio: 1; display: grid; place-items: center; }
+.orb {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: center / 100% 100% no-repeat, radial-gradient(circle at 34% 24%, rgb(255 255 255 / 0.5), rgb(140 200 196 / 0.24) 46%, rgb(255 226 206 / 0.5));
+  box-shadow: 0 0 46px rgb(249 220 200 / 0.34), inset 0 2px 2px rgb(255 255 255 / 0.6), inset 0 0 34px rgb(255 255 255 / 0.22);
+}
+.ripples { position: absolute; inset: -14%; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.24); }
+.ripples::before, .ripples::after { content: ''; position: absolute; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.14); inset: -11%; }
+.ripples::after { inset: -24%; border-color: rgb(255 255 255 / 0.07); }
+.count { position: relative; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--weight-display); font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 1px 14px rgb(8 40 42 / 0.75); }
 .phase { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-bold); }
 
 .time { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--weight-display); font-variant-numeric: tabular-nums; line-height: 1; }
 .setup { width: 100%; display: grid; gap: var(--space-6); text-align: start; }
 
-.caption { min-height: 7em; display: grid; align-items: center; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.3; font-weight: var(--weight-bold); max-width: 20em; }
+.caption { min-height: 4.6em; display: grid; align-items: end; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.3; font-weight: var(--weight-bold); max-width: 20em; }
 .track { width: 100%; height: 4px; border-radius: var(--radius-full); background: var(--color-fill-strong); overflow: hidden; }
 .track i { display: block; height: 100%; background: var(--color-accent); transform-origin: left; transition: transform 0.5s ease; }
 
 .dots { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-5) 0; }
-.dots button { width: 60px; height: 60px; border-radius: 50%; background: var(--color-surface); color: var(--color-on-accent); display: grid; place-items: center; transition: transform 0.25s cubic-bezier(0.3, 1.500, 0.500, 1), background-color 0.2s ease; }
+.dots button { width: 60px; height: 60px; border-radius: 50%; background: var(--glass); box-shadow: var(--edge); color: var(--color-on-accent); display: grid; place-items: center; transition: transform 0.25s cubic-bezier(0.3, 1.500, 0.500, 1); }
 .dots button:active { transform: scale(0.9); }
-.dots button[aria-pressed='true'] { background: var(--color-accent); }
+.dots button[aria-pressed='true'] { background: var(--color-accent); box-shadow: var(--glow); }
 
 .others { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
-.others button { min-height: 76px; display: grid; align-content: center; justify-items: center; gap: 6px; border-radius: var(--radius-m); background: var(--color-surface); font-size: var(--text-s); font-weight: var(--weight-medium); transition: transform 0.18s ease; }
+.others button { min-height: 76px; display: grid; align-content: center; justify-items: center; gap: 6px; border-radius: var(--radius-m); background: var(--glass); box-shadow: var(--edge); font-size: var(--text-s); font-weight: var(--weight-medium); transition: transform 0.18s ease; }
 .others button:active { transform: scale(0.96); }
+
+@media (max-height: 700px) {
+  .player { gap: var(--space-3); }
+  .middle { gap: var(--space-4); }
+  .circle { width: min(56vw, 27vh); }
+  .big { width: 70px; height: 70px; }
+  .others button { min-height: 64px; }
+}
+@media (max-width: 360px) {
+  .others button { font-size: var(--text-xs); }
+}

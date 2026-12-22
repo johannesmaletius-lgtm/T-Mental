@@ -1,24 +1,27 @@
 import type { Level } from '../data/types'
 
-/* Zeichen für eine Stimmung von 1 bis 5. Platzhalter: ein Kreis mit Mund. */
+/* Gesichter aus design/brand/icons (sad, neutral, mood, happy). Stufe 2 liegt zwischen „sad“ und „neutral“. */
 const MOUTH: Record<Level, string> = {
-  1: 'M13 27c3.500-4.500 10.500-4.500 14 0',
-  2: 'M13.500 26c3.500-2.200 9.500-2.200 13 0',
-  3: 'M14 25h12',
-  4: 'M13.500 24c3.500 2.500 9.500 2.500 13 0',
-  5: 'M13 23.500c3.500 5 10.500 5 14 0',
+  1: 'M8.1 15.9c1-1.7 2.4-2.5 3.9-2.5s2.9.8 3.9 2.5',
+  2: 'M8.6 15.6c1-.8 2.1-1.200 3.4-1.200s2.400.4 3.400 1.200',
+  3: 'M8.800 15.100h6.400',
+  4: 'M8.200 13.400c1 1.700 2.300 2.600 3.800 2.600s2.800-.9 3.800-2.600',
+  5: 'M7.800 12.800c1.300 2.100 2.600 3.300 4.200 3.300s2.900-1.200 4.200-3.300z',
 }
 
-export function MoodGlyph({ level, size = 40 }: { level: Level | null; size?: number }) {
+/** `line` zeichnet nur die Linien in der Schriftfarbe, sonst ein gefüllter Kreis in der Stimmungsfarbe. */
+export function MoodGlyph({ level, size = 40, line }: { level: Level | null; size?: number; line?: boolean }) {
+  const ink = line ? 'currentColor' : `var(--mood-on-${level})`
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <svg width={size} height={size} viewBox={line ? '2 2 20 20' : '1 1 22 22'} fill="none" aria-hidden="true">
       {level === null ? (
-        <circle cx="20" cy="20" r="18.500" stroke="var(--color-fill-strong)" strokeWidth="1.500" strokeDasharray="3 4" />
+        <circle cx="12" cy="12" r="10" stroke="var(--color-text-3)" strokeWidth="1" strokeDasharray="1.800 2.400" />
       ) : (
-        <g stroke={`var(--mood-on-${level})`} strokeWidth="2.400" strokeLinecap="round">
-          <circle cx="20" cy="20" r="19" fill={`var(--mood-${level})`} stroke="none" />
-          <path d="M14.500 16v.8M25.500 16v.8" />
+        <g stroke={ink} strokeWidth={line ? 1.5 : 1.4} strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r={line ? 9 : 10.6} fill={line ? 'none' : `var(--mood-${level})`} stroke={line ? ink : 'none'} />
           <path d={MOUTH[level]} />
+          <circle cx="8.600" cy="9.300" r=".8" fill={ink} stroke="none" />
+          <circle cx="15.400" cy="9.300" r=".8" fill={ink} stroke="none" />
         </g>
       )}
     </svg>

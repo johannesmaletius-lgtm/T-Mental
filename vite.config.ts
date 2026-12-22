@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
         disable: preview,
         registerType: 'prompt',
         includeAssets: ['icons/*.png'],
-        workbox: { globPatterns: ['**/*.{js,css,html,png,svg,woff2,mp3}'] },
+        workbox: { globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2,mp3}'] },
         manifest: {
           name: 'T-Mental',
           short_name: 'T-Mental',
@@ -27,8 +27,8 @@ export default defineConfig(({ mode }) => {
           orientation: 'portrait',
           start_url: './',
           scope: './',
-          background_color: '#f2f2f2',
-          theme_color: '#f2f2f2',
+          background_color: '#1d4d4d',
+          theme_color: '#2f6362',
           icons: [
             { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
             { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

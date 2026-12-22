@@ -34,7 +34,7 @@ export function JournalScreen() {
   const untouched = filter === 'all' && !query
 
   return (
-    <Screen tab="journal" title="Tagebuch" actions={<IconButton icon="plus" label="Neuer Eintrag" onClick={() => openModal({ name: 'newEntry' })} />}>
+    <Screen tab="journal" title="Tagebuch" headline="Raum für Gedanken." scene="journal" hero="l" actions={<IconButton icon="plus" label="Neuer Eintrag" onClick={() => openModal({ name: 'newEntry' })} />}>
       {feed && !(untouched && feed.length === 0) && (
         <div className={s.tools}>
           <div className={s.search}>

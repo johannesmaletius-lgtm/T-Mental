@@ -14,7 +14,7 @@ const OTHERS: { label: string; icon: IconName; route: ModalRoute }[] = [
 /** Der schnelle Weg zur Ruhe: Die Atemübung läuft sofort, ohne Auswahl vorher. */
 export function CalmSheet({ item }: { item: ModalItem }) {
   return (
-    <Sheet item={item} size="full" title="Ruhe" hideTitle>
+    <Sheet item={item} size="full" scene="breath" title="Ruhe" hideTitle>
       <BreathPlayer pattern={breathingById('calm')} autoStart />
       <div className={s.others} style={{ marginTop: 'var(--space-6)' }}>
         {OTHERS.map((o) => (

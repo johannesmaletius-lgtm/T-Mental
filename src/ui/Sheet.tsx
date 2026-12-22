@@ -2,6 +2,8 @@ import { motion, useMotionValue, useTransform } from 'motion/react'
 import { createContext, use, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { motionTokens, springTo } from '../design/motion'
+import { Scene } from '../design/Scene'
+import type { SceneId } from '../design/scenes'
 import { closeModal, dropModal, reportSheet, type ModalItem } from '../nav/nav'
 import { IconButton } from './controls'
 import s from './Sheet.module.css'
@@ -13,9 +15,23 @@ interface SheetProps {
   size?: 'auto' | 'large' | 'full'
   /** Titel sichtbar anzeigen oder nur vorlesen */
   hideTitle?: boolean
+  scene?: SceneId
+  /** Freier Raum für das Bild über dem Inhalt. Klappt beim Tippen ein. */
+  hero?: 's' | 'm' | 'l'
   start?: ReactNode
   end?: ReactNode
   children: ReactNode
+}
+
+const SceneSwitch = createContext<(id: SceneId | null) => void>(() => {})
+
+/** Tauscht das Bild der Karte aus, solange die aufrufende Ansicht zu sehen ist. */
+export function useSheetScene(id: SceneId) {
+  const change = use(SceneSwitch)
+  useEffect(() => {
+    change(id)
+    return () => change(null)
+  }, [change, id])
 }
 
 const FooterSlot = createContext<HTMLElement | null>(null)
@@ -27,11 +43,13 @@ export function SheetFooter({ children }: { children: ReactNode }) {
 }
 
 /** Karte von unten. Lässt sich am Kopf und, wenn der Inhalt oben steht, überall nach unten ziehen. */
-export function Sheet({ item, title, size = 'large', hideTitle, start, end, children }: SheetProps) {
+export function Sheet({ item, title, size = 'large', hideTitle, scene, hero, start, end, children }: SheetProps) {
   const root = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const [footer, setFooter] = useState<HTMLElement | null>(null)
+  const [changed, setChanged] = useState<SceneId | null>(null)
+  const shownScene = changed ?? scene
   const y = useMotionValue(10_000)
   const height = useRef(1)
   const openness = useTransform(() => Math.max(0, Math.min(1, 1 - y.get() / height.current)))
@@ -173,6 +191,7 @@ export function Sheet({ item, title, size = 'large', hideTitle, start, end, chil
         tabIndex={-1}
         onKeyDown={keepFocusInside}
       >
+        {shownScene && <Scene key={shownScene} id={shownScene} scroller={body} />}
         <div className={s.head} {...headHandlers}>
           <div className={s.grabber} />
           <div className={s.bar}>
@@ -182,7 +201,10 @@ export function Sheet({ item, title, size = 'large', hideTitle, start, end, chil
           </div>
         </div>
         <div ref={body} className={s.body}>
-          <FooterSlot value={footer}>{children}</FooterSlot>
+          {hero && <div className={s.hero} data-hero={hero} />}
+          <SceneSwitch value={setChanged}>
+            <FooterSlot value={footer}>{children}</FooterSlot>
+          </SceneSwitch>
         </div>
         <div ref={setFooter} className={s.footer} />
       </motion.div>

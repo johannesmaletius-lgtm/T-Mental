@@ -1,7 +1,8 @@
 .shell { position: absolute; inset: 0; background: var(--color-behind); overflow: hidden; }
 .app { position: absolute; inset: 0; max-width: var(--content); margin: 0 auto; background: var(--color-bg); overflow: hidden; transform-origin: 50% 0; will-change: transform; }
-.tab { position: absolute; inset: 0; }
-.tab[inert] { visibility: hidden; }
+.tab { position: absolute; inset: 0; animation: tab-in 0.24s ease-out; }
+@keyframes tab-in { from { opacity: 0; transform: translateY(8px); } }
+.tab[inert] { visibility: hidden; animation: none; }
 
 /* Leiste unten: vier Bereiche und daneben „Ruhe“ */
 .dock {
@@ -21,13 +22,13 @@
   -webkit-backdrop-filter: var(--blur-bar);
   backdrop-filter: var(--blur-bar);
   border-radius: var(--radius-full);
-  box-shadow: var(--shadow-float);
+  box-shadow: var(--edge), var(--shadow-float);
 }
 .tabs { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px; }
-.tabs button { position: relative; display: grid; align-content: center; justify-items: center; gap: 1px; font-size: 0.65rem; font-weight: var(--weight-medium); color: var(--color-text-2); border-radius: var(--radius-full); }
+.tabs button { position: relative; display: grid; align-content: center; justify-items: center; gap: 1px; font-size: 0.65rem; font-weight: var(--weight-medium); color: var(--color-text); border-radius: var(--radius-full); }
 .tabs button > * { position: relative; }
 .tabs button[aria-current] { color: var(--color-text); }
-.tabs .pill { position: absolute; inset: 0; background: var(--color-fill); border-radius: var(--radius-full); }
+.tabs .pill { position: absolute; inset: 0; background: var(--glass-strong); box-shadow: var(--edge); border-radius: var(--radius-full); }
 .calm { flex: none; width: var(--tabbar); display: grid; align-content: center; justify-items: center; gap: 1px; font-size: 0.65rem; font-weight: var(--weight-medium); transition: transform 0.18s ease; }
 .calm:active { transform: scale(0.93); }
 
@@ -46,7 +47,7 @@
   -webkit-backdrop-filter: var(--blur-bar);
   backdrop-filter: var(--blur-bar);
   border-radius: var(--radius-full);
-  box-shadow: var(--shadow-float);
+  box-shadow: var(--edge), var(--shadow-float);
   font-size: var(--text-s);
 }
 .playing span { flex: 1; font-weight: var(--weight-medium); }
@@ -62,5 +63,5 @@
 .confirm { display: grid; gap: var(--space-3); padding-bottom: var(--space-2); }
 .confirm p { color: var(--color-text-2); text-align: center; margin-bottom: var(--space-3); }
 
-.blocked { position: absolute; inset: 0; display: grid; place-content: center; gap: var(--space-3); padding: var(--space-6); text-align: center; background: var(--color-bg); }
+.blocked { position: absolute; inset: 0; display: grid; place-content: center; gap: var(--space-3); padding: var(--space-6); text-align: center; background: var(--backdrop); }
 .blocked p { color: var(--color-text-2); max-width: 32em; }

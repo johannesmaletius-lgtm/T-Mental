@@ -15,7 +15,7 @@ import { recommend } from '../../lib/recommend'
 import { openModal, push } from '../../nav/nav'
 import { IconButton, MoodPicker } from '../../ui/controls'
 import { useToday } from '../../ui/hooks'
-import { Card, Group, Row, Section } from '../../ui/list'
+import { Card, Group, Pill, Row, Section } from '../../ui/list'
 import { Screen } from '../../ui/Screen'
 import s from './today.module.css'
 import { WeekStrip } from './WeekStrip'
@@ -81,15 +81,18 @@ export function TodayScreen() {
   return (
     <Screen
       tab="today"
-      title={name ? `${greeting(hour)}, ${name}` : greeting(hour)}
+      title="Heute"
+      headline={name ? `${greeting(hour)}, ${name}` : 'Raum für dich.'}
+      scene={hour >= EVENING || hour < 4 ? 'home-evening' : 'home'}
+      hero="l"
       subtitle={formatLongDay(today)}
       actions={<IconButton icon="settings" label="Einstellungen" onClick={() => push({ name: 'settings' })} />}
     >
       {days && entries && (
         <>
-          <WeekStrip today={today} days={days} />
           <MoodCard day={day} />
           <ClosingCard day={day} hour={hour} />
+          <WeekStrip today={today} days={days} />
 
           {hour >= 4 && hour < 14 && day.sleepHours === null && (
             <Group>
@@ -118,9 +121,7 @@ export function TodayScreen() {
           </Section>
 
           <Section title="Passt gerade">
-            <Group>
-              <Row icon={exercise.icon} title={exercise.title} detail={tip.reason} trail={exercise.length} onClick={exercise.open} />
-            </Group>
+            <Pill icon={exercise.icon} image={exercise.image} title={exercise.title} detail={tip.reason} trail={exercise.length} onClick={exercise.open} />
           </Section>
 
           {open.length > 0 && (

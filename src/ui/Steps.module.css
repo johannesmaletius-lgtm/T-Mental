@@ -5,7 +5,7 @@
 .progress i[data-done]::after { transform: none; }
 .stage { flex: 1; position: relative; }
 .step { display: flex; flex-direction: column; gap: var(--space-5); }
-.step h3 { font-size: var(--text-xl); outline: none; }
+.step h3 { font-size: 1.85rem; letter-spacing: -0.015em; font-weight: var(--weight-display); outline: none; }
 .step h3 + p { margin-top: calc(var(--space-3) * -1); color: var(--color-text-2); }
 .foot { display: flex; gap: var(--space-2); }
 .foot > :last-child { flex: 1; }

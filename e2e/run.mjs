@@ -266,6 +266,31 @@ const tests = {
     await page.getByText('Geschafft.').waitFor()
     await page.getByRole('button', { name: 'Fertig', exact: true }).click(); await settle()
   },
+  async 'Otto spricht zuerst, Lana auf Wunsch'(open) {
+    const { page, shot, tab, settle } = await open()
+    await page.evaluate(() => {
+      window.played = []
+      const play = HTMLMediaElement.prototype.play
+      HTMLMediaElement.prototype.play = function () { if (this.src.includes('.mp3')) window.played.push(this.src); return play.call(this) }
+    })
+    const listen = async () => {
+      await tab('Üben'); await settle()
+      await page.getByRole('button', { name: /Kurz ankommen/ }).click(); await settle()
+      await page.getByRole('button', { name: 'Start' }).click(); await settle()
+      await page.getByRole('button', { name: 'Schließen' }).click(); await settle()
+      return page.evaluate(() => window.played.at(-1))
+    }
+    const otto = await listen()
+    await tab('Heute'); await settle()
+    await page.getByRole('button', { name: 'Einstellungen' }).click(); await settle()
+    const choice = (name) => page.getByRole('radiogroup', { name: 'Stimme' }).getByRole('radio', { name })
+    assert.equal(await choice('Otto').getAttribute('aria-checked'), 'true')
+    await choice('Lana').click(); await settle()
+    await shot('40-stimme')
+    await page.getByRole('button', { name: 'Zurück' }).click(); await settle()
+    const lana = await listen()
+    assert.ok(otto && lana && otto !== lana, `Otto: ${otto}, Lana: ${lana}`)
+  },
   async 'Schwerer Tag: eigene Liste anlegen und abhaken'(open) {
     const { page, shot, settle } = await open()
     await page.getByRole('radio', { name: 'Naja', exact: true }).click(); await settle()

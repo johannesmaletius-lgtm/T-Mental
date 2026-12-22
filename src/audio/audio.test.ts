@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { GUIDED, type GuidedSession } from '../content/guided'
+import { GUIDED, VOICES, type GuidedSession } from '../content/guided'
 import { GuidedPlayer, guidedSeconds, type Speaker } from './guided'
 import { fadeOut, renderNoise, type NoiseKind } from './noise'
+import { recordingFor } from './voice'
 import { encodeWav } from './wav'
 
 const RATE = 8000
@@ -100,10 +101,14 @@ describe('Inhalte', () => {
   })
   it('Aufnahmen sind vollständig, sonst wechselt mittendrin die Stimme', () => {
     const count: Record<string, number> = {}
-    for (const path of Object.keys(import.meta.glob('../content/audio/*/*.mp3', { query: '?url' }))) {
-      const id = path.split('/').at(-2)!
-      count[id] = (count[id] ?? 0) + 1
+    for (const path of Object.keys(import.meta.glob('../content/audio/*/*/*.mp3', { query: '?url' }))) {
+      const key = path.split('/').slice(-3, -1).join('/')
+      count[key] = (count[key] ?? 0) + 1
     }
-    for (const [id, files] of Object.entries(count)) expect([id, files]).toEqual([id, GUIDED.find((g) => g.id === id)?.segments.length])
+    expect(count).toEqual(Object.fromEntries(VOICES.flatMap((v) => GUIDED.map((g) => [`${v.id}/${g.id}`, g.segments.length]))))
+  })
+  it('jede Stimme spielt ihre eigene Aufnahme', () => {
+    expect(recordingFor('otto', 'arrive', 0)).toContain('otto/arrive/01.mp3')
+    expect(recordingFor('lana', 'arrive', 0)).toContain('lana/arrive/01.mp3')
   })
 })

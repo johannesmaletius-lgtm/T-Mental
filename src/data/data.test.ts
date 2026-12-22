@@ -5,7 +5,7 @@ import { getDay, logMood, removeDay, restoreDay, saveDay } from './days'
 import { db } from './db'
 import { draftEntry, getEntry, putEntry, removeEntry, restoreEntry } from './entries'
 import { logSession } from './sessions'
-import { addHelp, getSettings, setSettings } from './settings'
+import { addHelp, cleanSettings, getSettings, setSettings } from './settings'
 
 beforeEach(eraseEverything)
 
@@ -141,5 +141,13 @@ describe('Was mir guttut', () => {
     addHelp('musik hören')
     addHelp('   ')
     expect(getSettings().helps).toEqual(['Musik hören'])
+  })
+})
+
+describe('Stimme der Audios', () => {
+  it('ist ohne Angabe oder bei Unbekanntem Otto und bleibt sonst wie gewählt', () => {
+    expect(cleanSettings(null).voice).toBe('otto')
+    expect(cleanSettings({ voice: 'robert' }).voice).toBe('otto')
+    expect(cleanSettings({ voice: 'lana' }).voice).toBe('lana')
   })
 })

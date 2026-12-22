@@ -10,8 +10,15 @@ export interface GuidedSession {
   segments: GuidedSegment[]
 }
 
+/** Wer die Audios spricht. Die erste Stimme ist der Standard. */
+export const VOICES = [
+  { id: 'otto', name: 'Otto' },
+  { id: 'lana', name: 'Lana' },
+] as const
+export type VoiceId = (typeof VOICES)[number]['id']
+
 /*
- * Aufnahmen liegen in src/content/audio/<id>/01.mp3, 02.mp3 …, eine pro Abschnitt.
+ * Aufnahmen liegen in src/content/audio/<stimme>/<id>/01.mp3, 02.mp3 …, eine pro Abschnitt.
  * Sie ersetzen automatisch die Gerätestimme. Ändert sich ein Text, neu einsprechen
  * lassen (siehe „Stimme“ in der README).
  */

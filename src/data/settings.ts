@@ -1,3 +1,4 @@
+import { VOICES, type VoiceId } from '../content/guided'
 import { createStore } from '../lib/store'
 
 export interface Settings {
@@ -5,6 +6,8 @@ export interface Settings {
   name: string
   /** Leise Töne bei Übungen */
   chimes: boolean
+  /** Wer die geführten Audios spricht */
+  voice: VoiceId
   /** Sprechtempo der geführten Audios */
   speechRate: number
   lastBackupAt: number | null
@@ -15,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   name: '',
   chimes: true,
+  voice: VOICES[0].id,
   speechRate: 0.9,
   lastBackupAt: null,
   helps: [],
@@ -41,6 +45,7 @@ export function cleanSettings(raw: unknown): Settings {
     onboarded: typeof r.onboarded === 'boolean' ? r.onboarded : d.onboarded,
     name: typeof r.name === 'string' ? r.name.slice(0, 40) : d.name,
     chimes: typeof r.chimes === 'boolean' ? r.chimes : d.chimes,
+    voice: VOICES.find((v) => v.id === r.voice)?.id ?? d.voice,
     speechRate: typeof r.speechRate === 'number' && r.speechRate >= 0.5 && r.speechRate <= 1.5 ? r.speechRate : d.speechRate,
     lastBackupAt: typeof r.lastBackupAt === 'number' ? r.lastBackupAt : d.lastBackupAt,
     helps: Array.isArray(r.helps) ? mergeHelps(r.helps.filter((h) => typeof h === 'string')) : d.helps,

@@ -1,6 +1,7 @@
 import { eraseEverything, exportBackup, exportText } from '../../data/backup'
 import { backupName, saveFile } from '../../data/files'
 import { setSettings, useSettings } from '../../data/settings'
+import { VOICES } from '../../content/guided'
 import { dayKey, formatDay } from '../../lib/dates'
 import { stopSound } from '../../audio/soundscape'
 import { confirm, openModal, resetNav, toast } from '../../nav/nav'
@@ -43,6 +44,9 @@ export function SettingsScreen() {
         <Group>
           <Row title="Töne bei Übungen" detail="Gong und leise Hinweise beim Atmen" trail={<Toggle label="Töne bei Übungen" checked={settings.chimes} onChange={(chimes) => setSettings({ chimes })} />} />
         </Group>
+        <Field label="Stimme">
+          <Segmented label="Stimme" options={VOICES.map((v) => ({ value: v.id, label: v.name }))} value={settings.voice} onChange={(voice) => setSettings({ voice })} />
+        </Field>
         <Field label="Sprechtempo">
           <Segmented label="Sprechtempo" options={[{ value: 0.8, label: 'Langsam' }, { value: 0.9, label: 'Ruhig' }, { value: 1, label: 'Normal' }]} value={settings.speechRate} onChange={(speechRate) => setSettings({ speechRate })} />
         </Field>

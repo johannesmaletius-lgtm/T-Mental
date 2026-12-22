@@ -1,10 +1,11 @@
+import type { VoiceId } from '../content/guided'
 import { getSettings } from '../data/settings'
 import { speakSeconds, type Speaker } from './guided'
 
-/** Eigene Aufnahmen, falls vorhanden: src/content/audio/<id>/01.mp3 … */
-const recordings = import.meta.glob<string>('../content/audio/*/*.mp3', { eager: true, query: '?url', import: 'default' })
-const recordingFor = (sessionId: string, index: number) =>
-  recordings[`../content/audio/${sessionId}/${String(index + 1).padStart(2, '0')}.mp3`]
+/** Aufnahmen: src/content/audio/<stimme>/<id>/01.mp3 … */
+const recordings = import.meta.glob<string>('../content/audio/*/*/*.mp3', { eager: true, query: '?url', import: 'default' })
+export const recordingFor = (voice: VoiceId, sessionId: string, index: number) =>
+  recordings[`../content/audio/${voice}/${sessionId}/${String(index + 1).padStart(2, '0')}.mp3`]
 
 /** Die Aufnahmen sind schon ruhig gesprochen: „Ruhig“ (0.9) spielt sie unverändert ab. */
 export const recordingRate = (speechRate: number) => speechRate / 0.9
@@ -23,15 +24,16 @@ function germanVoice(): SpeechSynthesisVoice | undefined {
 /** Browser laden ihre Stimmen teils verspätet. Früh anstoßen, dann sind sie beim Start da. */
 export const loadVoices = () => void synth()?.getVoices()
 
-export const hasVoice = (sessionId: string) => Boolean(recordingFor(sessionId, 0) || germanVoice())
+export const hasVoice = (sessionId: string) => Boolean(recordingFor(getSettings().voice, sessionId, 0) || germanVoice())
 
 /** Reihenfolge: eigene Aufnahme, deutsche Gerätestimme, sonst nur Text zum Mitlesen. */
 export function createSpeaker(sessionId: string): Speaker {
-  const audio = recordingFor(sessionId, 0) ? new Audio() : null
+  const speaker = getSettings().voice
+  const audio = recordingFor(speaker, sessionId, 0) ? new Audio() : null
 
   return (text, index, done) => {
     const rate = getSettings().speechRate
-    const url = recordingFor(sessionId, index)
+    const url = recordingFor(speaker, sessionId, index)
     if (audio && url) {
       audio.src = url
       audio.defaultPlaybackRate = audio.playbackRate = recordingRate(rate)

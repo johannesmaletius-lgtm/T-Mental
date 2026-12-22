@@ -1,28 +1,32 @@
 // Lässt geführte Meditationen von ElevenLabs einsprechen und schneidet sie in ihre Abschnitte.
-//   node scripts/voice.mjs text <id>            → Text zum Einsprechen
-//   node scripts/voice.mjs speak <id>           → einsprechen lassen und schneiden (kostet Credits)
-//   node scripts/voice.mjs cut <id> <datei.mp3> → src/content/audio/<id>/01.mp3 …
+//   node scripts/voice.mjs text <stimme> <id>            → Text zum Einsprechen
+//   node scripts/voice.mjs speak <stimme> <id>           → einsprechen lassen und schneiden (kostet Credits)
+//   node scripts/voice.mjs cut <stimme> <id> <datei.mp3> → src/content/audio/<stimme>/<id>/01.mp3 …
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 
-const VOICE = 'rAmra0SCIYOxYmRNDSm3' // Lana Weiss
+/** Otto ohne Zusatz: Mit „softly“ wird aus seiner Stimme ein Flüstern. */
+const VOICES = {
+  otto: { voice: 'FTNCalFNG5bRnkkaP5Ug', style: '' },
+  lana: { voice: 'rAmra0SCIYOxYmRNDSm3', style: '[softly] ' },
+}
 const MODEL = 'eleven_v4'
 
-const [cmd, id, given] = process.argv.slice(2)
+const [cmd, who, id, given] = process.argv.slice(2)
 const root = join(import.meta.dirname, '..')
 const vite = await createServer({ root, configFile: false, logLevel: 'error', server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true } })
 const { GUIDED } = await vite.ssrLoadModule('/src/content/guided.ts')
 await vite.close()
 
 const session = GUIDED.find((g) => g.id === id)
-if (!session || !['text', 'speak', 'cut'].includes(cmd) || (cmd === 'cut' && !given)) {
-  console.error(`node scripts/voice.mjs text|speak|cut <${GUIDED.map((g) => g.id).join('|')}> [datei]`)
+if (!VOICES[who] || !session || !['text', 'speak', 'cut'].includes(cmd) || (cmd === 'cut' && !given)) {
+  console.error(`node scripts/voice.mjs text|speak|cut <${Object.keys(VOICES).join('|')}> <${GUIDED.map((g) => g.id).join('|')}> [datei]`)
   process.exit(1)
 }
 const texts = session.segments.map(([text]) => text)
-const script = '[softly] ' + texts.join('\n\n')
+const script = VOICES[who].style + texts.join('\n\n')
 if (cmd === 'text') {
   console.log(script)
   process.exit()
@@ -30,18 +34,18 @@ if (cmd === 'text') {
 
 /** Holt die Aufnahme. Sie bleibt in .aufnahmen/ liegen, damit neues Schneiden nichts kostet. */
 async function speak() {
-  const target = join(root, '.aufnahmen', `${id}.mp3`)
+  const target = join(root, '.aufnahmen', who, `${id}.mp3`)
   if (existsSync(target)) {
     console.log(`Vorhandene Aufnahme benutzt. Für eine neue ${target} löschen.`)
     return target
   }
-  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_128`, {
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICES[who].voice}?output_format=mp3_44100_128`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'xi-api-key': process.env.ELEVENLABS_API_KEY || 'kommt-vom-proxy' },
     body: JSON.stringify({ text: script, model_id: MODEL }),
   })
   if (!res.ok) throw new Error(`ElevenLabs antwortet mit ${res.status}: ${(await res.text()).slice(0, 300)}`)
-  mkdirSync(join(root, '.aufnahmen'), { recursive: true })
+  mkdirSync(join(root, '.aufnahmen', who), { recursive: true })
   writeFileSync(target, Buffer.from(await res.arrayBuffer()))
   return target
 }
@@ -59,27 +63,45 @@ const end = gaps.at(-1)?.to >= total - 0.05 ? gaps.pop().from : total
 // Ein Stück darf nie über das Ende eines Abschnitts hinausgehen.
 const chunks = [begin, ...gaps.map((g) => g.to)].map((from, i) => ({ from, to: gaps[i]?.from ?? end }))
 const words = texts.flatMap((text, s) => text.split(' ').map((word, i, all) => ({ word, s, last: i === all.length - 1 })))
-const seconds = (chars) => 0.4 + chars * 0.052
-const breakCost = ({ word, last }) => (last ? 0 : /[.?!:]$/.test(word) ? 0.1 : /,$/.test(word) ? 0.5 : 3)
-let best = words.map(() => null)
-chunks.forEach((c, k) => {
-  best = words.map((end, w) => {
-    let top = null
-    let chars = 0
-    let missed = 0
-    for (let from = w; from >= 0 && words[from].s === end.s; from--) {
-      chars += words[from].word.length + 1
-      if (from < w && /[.?!:]$/.test(words[from].word)) missed += 2
-      const before = from ? (k ? best[from - 1] : null) : k ? null : { cost: 0, path: [] }
-      if (!before) continue
-      const expected = seconds(chars - 1)
-      const cost = before.cost + ((c.to - c.from - expected) / (0.1 + 0.15 * expected)) ** 2 + missed + breakCost(end)
-      if (!top || cost < top.cost) top = { cost, path: [...before.path, { ...c, s: end.s, text: words.slice(from, w + 1).map((x) => x.word).join(' '), expected }] }
-    }
-    return top
+const breakCost = ({ word, last }) => (last ? 0 : /[.?!:]$/.test(word) ? 0.1 : /,$/.test(word) ? 0.5 : 4)
+/** Kleine Abweichungen zählen quadratisch, große nur linear: „Und lang aus“ wird bewusst gedehnt. */
+const offBy = (z) => (Math.abs(z) < 1 ? z * z : 2 * Math.abs(z) - 1)
+
+/** Ordnet die Wörter zu. Ein Stück mit n Zeichen dauert etwa base + n * perChar Sekunden. */
+function align(base, perChar) {
+  let best = words.map(() => null)
+  chunks.forEach((c, k) => {
+    best = words.map((end, w) => {
+      let top = null
+      let chars = 0
+      let missed = 0
+      for (let from = w; from >= 0 && words[from].s === end.s; from--) {
+        chars += words[from].word.length + 1
+        if (from < w && /[.?!:]$/.test(words[from].word)) missed += 4
+        const before = from ? (k ? best[from - 1] : null) : k ? null : { cost: 0, path: [] }
+        if (!before) continue
+        const expected = base + (chars - 1) * perChar
+        const cost = before.cost + offBy((c.to - c.from - expected) / (0.1 + 0.15 * expected)) + missed + breakCost(end)
+        if (!top || cost < top.cost) top = { cost, path: [...before.path, { ...c, s: end.s, chars: chars - 1, text: words.slice(from, w + 1).map((x) => x.word).join(' '), expected }] }
+      }
+      return top
+    })
   })
-})
-const { cost, path } = best.at(-1) ?? {}
+  return best.at(-1) ?? {}
+}
+
+// Erst mit einem üblichen Tempo zuordnen, dann das Tempo der Stimme daraus lernen, bis sich nichts mehr ändert.
+let { cost, path } = align(0.4, 0.052)
+for (let round = 0; path && round < 6; round++) {
+  const mean = (f) => path.reduce((sum, c) => sum + f(c), 0) / path.length
+  const x = mean((c) => c.chars)
+  const y = mean((c) => c.to - c.from)
+  const perChar = Math.min(0.09, Math.max(0.03, mean((c) => (c.chars - x) * (c.to - c.from - y)) / mean((c) => (c.chars - x) ** 2)))
+  const next = align(y - x * perChar, perChar)
+  const same = next.path.every((c, i) => c.text === path[i].text)
+  ;({ cost, path } = next)
+  if (same) break
+}
 if (!path) throw new Error('Aufnahme und Text passen nicht zusammen')
 for (const c of path) console.log(`${c.from.toFixed(2).padStart(7)}  ${(c.to - c.from).toFixed(2)} s (erwartet ${c.expected.toFixed(2)})  ${c.text}`)
 console.log(`Abweichung je Stück: ${(cost / path.length).toFixed(2)} (unter 1 ist gut)\n`)
@@ -88,7 +110,7 @@ console.log(`Abweichung je Stück: ${(cost / path.length).toFixed(2)} (unter 1 i
 const loudness = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' }).stderr
 const gain = -19 - Number(loudness.match(/Integrated loudness:\s+I:\s+(-?[\d.]+)/)[1])
 
-const out = join(root, 'src/content/audio', id)
+const out = join(root, 'src/content/audio', who, id)
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 texts.forEach((text, i) => {

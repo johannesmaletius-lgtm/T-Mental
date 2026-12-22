@@ -3,44 +3,18 @@ import { GUIDED, VOICES, type GuidedSession } from '../content/guided'
 import { GuidedPlayer, guidedSeconds, type Speaker } from './guided'
 import { fadeOut, renderNoise, type NoiseKind } from './noise'
 import { recordingFor } from './voice'
-import { cutLoop, LEAD_SECONDS, LOOP_SECONDS } from './recording'
-import { wavParts } from './wav'
+import { encodeWav } from './wav'
 
 const RATE = 8000
 
-describe('wavParts', () => {
-  const read = async (parts: ArrayBuffer[]) => new DataView(await new Blob(parts).arrayBuffer())
-  it('schreibt einen gültigen Kopf und begrenzt Spitzen', async () => {
-    const view = await read(wavParts(new Float32Array([0, 1, -1, 5]), 24000))
+describe('encodeWav', () => {
+  it('schreibt einen gültigen Kopf und begrenzt Spitzen', () => {
+    const view = new DataView(encodeWav(new Float32Array([0, 1, -1, 5]), 24000))
     const text = (o: number) => String.fromCharCode(...[0, 1, 2, 3].map((i) => view.getUint8(o + i)))
     expect([text(0), text(8), text(36)]).toEqual(['RIFF', 'WAVE', 'data'])
     expect(view.getUint32(24, true)).toBe(24000)
     expect(view.getUint32(40, true)).toBe(8)
     expect([44, 46, 48, 50].map((o) => view.getInt16(o, true))).toEqual([0, 32767, -32767, 32767])
-  })
-  it('hängt Stereo mehrfach aneinander', async () => {
-    const view = await read(wavParts(new Float32Array([0, 1]), 32000, { channels: 2, repeat: 3 }))
-    expect(view.byteLength).toBe(44 + 12)
-    expect([view.getUint16(22, true), view.getUint32(28, true), view.getUint16(32, true), view.getUint32(40, true)]).toEqual([2, 128000, 4, 12])
-    expect([44, 46, 48, 50, 52, 54].map((o) => view.getInt16(o, true))).toEqual([0, 32767, 0, 32767, 0, 32767])
-  })
-})
-
-describe('cutLoop', () => {
-  it('bleibt nahtlos, auch wenn der Browser die MP3 verschoben ausliest', () => {
-    // Eine Schwingung, die sich genau alle 20 Sekunden wiederholt, dazu vorn und hinten etwas mehr.
-    const tone = (shift: number) => Float32Array.from({ length: Math.round((LOOP_SECONDS + 1.2) * RATE) }, (_, i) => Math.sin((2 * Math.PI * 101 * (i + shift)) / (LOOP_SECONDS * RATE)))
-    for (const shift of [0, 1105]) {
-      const out = cutLoop([tone(shift), tone(shift + 500)], RATE)
-      expect(out).toHaveLength(LOOP_SECONDS * RATE * 2)
-      const step = (2 * Math.PI * 101) / (LOOP_SECONDS * RATE)
-      expect(Math.abs(out[0] - out.at(-2)!)).toBeLessThanOrEqual(step * 1.01)
-      expect(Math.abs(out[1] - out.at(-1)!)).toBeLessThanOrEqual(step * 1.01)
-      expect(out[0]).toBeCloseTo(tone(shift)[Math.round(LEAD_SECONDS * RATE)])
-    }
-  })
-  it('lehnt zu kurze Aufnahmen ab', () => {
-    expect(() => cutLoop([new Float32Array(RATE)], RATE)).toThrow()
   })
 })
 

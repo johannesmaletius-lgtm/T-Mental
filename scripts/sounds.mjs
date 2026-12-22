@@ -15,11 +15,12 @@ const LOUDNESS = -21
  * filter: nimmt Zischen und Dröhnen heraus.
  * even:   0 lässt das An- und Abschwellen, 1 macht den Klang ganz gleichmäßig.
  * width:  Anteil der Stereobreite, der bleibt.
+ * level:  Lautstärke gegenüber den anderen Klängen, 1 = gleich laut.
  */
 const SOUNDS = {
   rain: {
     prompt: 'Steady rain on a roof heard from inside a cozy room, full warm rounded sound, constant, close-mic',
-    filter: 'highpass=f=90,highshelf=f=3500:g=-5,lowpass=f=9000:p=1', even: 0.9, width: 1,
+    filter: 'highpass=f=90,highshelf=f=3500:g=-5,lowpass=f=9000:p=1', even: 0.9, width: 1, level: 0.2,
   },
   sea: {
     prompt: 'Slow deep surf, one long wave after another, full rounded low sound, smooth foam',
@@ -70,7 +71,7 @@ function energy(left, right, seconds) {
 }
 
 async function make(name) {
-  const { filter, even, width } = SOUNDS[name]
+  const { filter, even, width, level = 1 } = SOUNDS[name]
   const once = ffmpeg(['-i', await record(name), ...RAW, '-'])
   const length = N * 8
   if (once.length < length) throw new Error(`${name}: Aufnahme ist kürzer als ${SECONDS} s`)
@@ -106,11 +107,12 @@ async function make(name) {
   for (let i = 0; i < out.length; i++) out[i] *= 0.5 / peak
   const pcm = Buffer.from(out.buffer)
   const report = execFileSync('sh', ['-c', `ffmpeg -hide_banner -f f32le -ar ${RATE} -ac 2 -i - -af ebur128 -f null - 2>&1`], { input: pcm, encoding: 'utf8', maxBuffer: 2 ** 28 })
-  const gain = LOUDNESS - Number(report.match(/Integrated loudness:\s+I:\s+(-?[\d.]+)/)[1])
+  const loudness = LOUDNESS + 20 * Math.log10(level)
+  const gain = loudness - Number(report.match(/Integrated loudness:\s+I:\s+(-?[\d.]+)/)[1])
   const target = join(root, 'src/content/audio/sounds', `${name}.mp3`)
   mkdirSync(join(root, 'src/content/audio/sounds'), { recursive: true })
   ffmpeg(['-y', ...RAW, '-i', '-', '-af', `volume=${gain}dB`, '-ar', '32000', '-b:a', '96k', '-map_metadata', '-1', target], pcm)
-  console.log(`${name}: Spitze ${(20 * Math.log10(0.5) + gain).toFixed(1)} dB bei ${LOUDNESS} LUFS`)
+  console.log(`${name}: Spitze ${(20 * Math.log10(0.5) + gain).toFixed(1)} dB bei ${loudness.toFixed(1)} LUFS`)
 }
 
 const wanted = process.argv[2] === 'alle' ? Object.keys(SOUNDS) : [process.argv[2]]

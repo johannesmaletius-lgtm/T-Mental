@@ -440,6 +440,7 @@ const tests = {
     })
     await tab('Üben'); await settle()
     await page.getByRole('button', { name: /^Schlaf/ }).click(); await settle()
+    const loud = {}
     for (const name of ['Regen', 'Meer', 'Wind', 'Tiefes Rauschen']) {
       await page.evaluate(() => { window.played = [] })
       await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
@@ -454,8 +455,10 @@ const tests = {
         for (let i = 1; i < count; i++) { step = Math.max(step, Math.abs(left(i) - left(i - 1))); loud += left(i) ** 2 }
         return { stereo: view.getUint16(22, true) === 2, seconds: count / view.getUint32(24, true), step, seam: Math.abs(left(0) - left(count - 1)), loud: Math.sqrt(loud / count) }
       })
-      assert.ok(loop.stereo && loop.seconds === 60 && loop.loud > 500 && loop.seam <= loop.step, `${name}: ${JSON.stringify(loop)}`)
+      assert.ok(loop.stereo && loop.seconds === 60 && loop.loud > 100 && loop.seam <= loop.step, `${name}: ${JSON.stringify(loop)}`)
+      loud[name] = loop.loud
     }
+    assert.ok(loud.Regen < loud['Tiefes Rauschen'] * 0.3, `Regen ist zu laut: ${JSON.stringify(loud)}`)
   },
   async 'Schlafklang blendet am Ende des Timers aus'(open) {
     const { page, tab, settle } = await open()

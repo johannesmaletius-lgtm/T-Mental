@@ -31,7 +31,7 @@ node scripts/voice.mjs cut arrive datei.mp3   # Aufnahme passend zu den Abschnit
 
 `speak` braucht einen ElevenLabs-Key: am eigenen Rechner als `ELEVENLABS_API_KEY`, in Claude Code als Network secret für `api.elevenlabs.io` (Header `xi-api-key`, dort mit `NODE_USE_ENV_PROXY=1` starten). Der Key gehört nie in den Code oder in die App.
 
-Fertig: `arrive`. Offen: `focus`, `kind`, `hear`, `letgo`, `bodyscan`.
+Alle sechs Meditationen sind eingesprochen. Der Starter-Tarif erlaubt höchstens drei Aufnahmen gleichzeitig.
 
 ## Wo was liegt
 

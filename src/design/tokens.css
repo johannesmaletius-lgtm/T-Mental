@@ -116,8 +116,8 @@
   --status-blur: 0px;
   --safe-top: calc(var(--inset-top) + var(--status-blur));
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  /* Abstand der Leiste zum unteren Rand: knapp über dem Strich des iPhones */
-  --dock-bottom: max(calc(var(--safe-bottom) - 12px), var(--space-3));
+  /* Abstand der Leiste zum unteren Rand: auf dem iPhone 20px, genau wie --gutter an den Seiten */
+  --dock-bottom: max(calc(var(--safe-bottom) - 14px), var(--space-3));
   --keyboard: 0px;
 }
 

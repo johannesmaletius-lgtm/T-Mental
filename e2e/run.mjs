@@ -81,10 +81,12 @@ const tests = {
     for (const window of [894, 956]) {
       const { page, shot, tab, settle } = await open({ homescreen: { ...phone, window } })
       await tab('Verlauf'); await settle()
-      const box = (selector) => page.evaluate((s) => { const r = [...document.querySelectorAll(s)].find((e) => e.checkVisibility({ visibilityProperty: true })).getBoundingClientRect(); return { top: r.top, bottom: r.bottom } }, selector)
+      const box = (selector) => page.evaluate((s) => { const r = [...document.querySelectorAll(s)].find((e) => e.checkVisibility({ visibilityProperty: true })).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right } }, selector)
       assert.equal((await box('body')).bottom, phone.height, `Fenster ${window}: App endet nicht am Bildschirmrand`)
-      const dock = phone.height - (await box('nav')).bottom
-      assert.ok(dock >= 20 && dock <= 24, `Fenster ${window}: Leiste sitzt ${dock} über dem Rand`)
+      // Rundum derselbe Abstand, bündig mit dem Inhalt darüber.
+      const dock = await box('nav')
+      assert.deepEqual([dock.left, phone.width - dock.right, phone.height - dock.bottom], [20, 20, 20], `Fenster ${window}: Leiste sitzt schief`)
+      assert.equal(dock.left, (await box('h1')).left, `Fenster ${window}: Leiste ist nicht bündig mit dem Inhalt`)
       // iOS 26 zeichnet bis etwa 37 Punkte unter der Statusleiste weich.
       const brand = (await box('svg[aria-label="T-Mental"] path:last-child')).top
       assert.ok(brand >= phone.top + 37, `Fenster ${window}: Zeichen beginnt bei ${brand}`)

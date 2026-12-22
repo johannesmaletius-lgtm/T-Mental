@@ -40,6 +40,8 @@
 .hero[data-hero='m'] { height: var(--hero-m); }
 .hero[data-hero='s'] { height: var(--hero-s); }
 :global(html[data-keyboard]) .sheet { --hero-l: 0px; --hero-m: 0px; --hero-s: 0px; }
+/* Sofort, damit das Textfeld gleich an der richtigen Stelle über der Tastatur landet */
+:global(html[data-keyboard]) .hero { transition: none; }
 .body {
   flex: 1;
   overflow-y: auto;

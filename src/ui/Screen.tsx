@@ -26,10 +26,11 @@ interface ScreenProps {
 export function Screen({ title, headline = title, subtitle, scene, hero = 'm', tab, actions, children }: ScreenProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  const [scrolled, setScrolled] = useState(false)
+  /** Wo die große Überschrift gerade ist. Unterwegs macht ihr das Zeichen oben Platz. */
+  const [position, setPosition] = useState<'here' | 'passing' | 'gone'>('here')
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([e]) => setScrolled(!e.isIntersecting), { root: scroller.current, rootMargin: '-56px 0px 0px' })
+    const observer = new IntersectionObserver(([e]) => setPosition(!e.isIntersecting ? 'gone' : e.intersectionRatio < 1 ? 'passing' : 'here'), { root: scroller.current, rootMargin: '-56px 0px 0px', threshold: [0, 1] })
     observer.observe(heading.current!)
     return () => observer.disconnect()
   }, [])
@@ -47,8 +48,8 @@ export function Screen({ title, headline = title, subtitle, scene, hero = 'm', t
   }, [tab])
 
   return (
-    <div className={s.screen} data-scrolled={scrolled || undefined}>
-      <Scene id={scene} scroller={scroller} />
+    <div className={s.screen} data-title={position}>
+      <Scene id={scene} scroller={scroller} hero={hero} />
       <header className={s.bar}>
         <div className={s.start}>{tab ? <div className={s.brand}><Brand /></div> : <IconButton icon="back" label="Zurück" onClick={pop} />}</div>
         <div className={s.small} aria-hidden="true">{title}</div>

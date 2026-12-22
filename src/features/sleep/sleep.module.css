@@ -1,9 +1,13 @@
 .sounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
-.sound { min-height: 104px; padding: var(--space-4); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); border-radius: var(--radius-l); background: var(--glass); box-shadow: var(--edge); position: relative; overflow: hidden; transition: transform 0.18s ease; }
-.sound img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.75; }
+.sound { min-height: 128px; padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); border-radius: var(--radius-l); background: var(--glass); box-shadow: var(--edge); position: relative; overflow: hidden; transition: transform 0.18s ease; }
+.sound img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; }
+.sound::before { content: ''; position: absolute; inset: 0; background: var(--shade); }
+.sound::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--edge); pointer-events: none; }
 .sound > :not(img) { position: relative; }
+.sound > i { align-self: flex-end; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: rgb(14 52 54 / 0.4); box-shadow: var(--edge); }
 .sound:active { transform: scale(0.97); }
-.sound[aria-pressed='true'] { background: var(--glass-strong); box-shadow: var(--edge), var(--glow); }
+.sound[aria-pressed='true']::after { box-shadow: inset 0 0 0 1.5px #ffcdb6; }
+.sound[aria-pressed='true'] > i { background: var(--accent-fill); color: var(--color-on-accent); box-shadow: var(--glow); }
 .sound strong { display: block; font-weight: var(--weight-bold); }
 .sound small { font-size: var(--text-xs); color: var(--color-text-2); }
 

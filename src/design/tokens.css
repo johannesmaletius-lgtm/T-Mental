@@ -3,7 +3,7 @@
  * ──────────────────────────────────────────
  * Alle Farben, Schriften, Abstände und Rundungen der App kommen aus dieser Datei.
  * Bewegungen stehen in motion.ts, Symbole in icons.tsx, Stimmungszeichen in MoodGlyph.tsx,
- * Bilder in scenes.ts. Vorlage: design/concepts/11 bis 16 und design/brand/.
+ * Bilder in scenes.ts. Vorlage: design/concepts/17 bis 43 und design/brand/.
  */
 
 :root {
@@ -12,19 +12,18 @@
   /* Grund. --backdrop liegt hinter jeder Seite, das Bild der Seite darüber. */
   --color-bg: #174344;
   --backdrop:
-    radial-gradient(90% 34% at 96% 74%, rgb(234 177 154 / 0.2), transparent 72%),
-    radial-gradient(80% 30% at 4% 92%, rgb(137 196 188 / 0.2), transparent 72%),
-    linear-gradient(#2f6362, #1d4d4d 46%, #123a3c);
+    radial-gradient(90% 34% at 96% 78%, rgb(150 206 198 / 0.09), transparent 72%),
+    linear-gradient(#235757, #1d4d4d 46%, #184546);
   --color-behind: #071f21;
   --color-bar: rgb(22 66 67 / 0.7);
   --color-scrim: rgb(4 24 26 / 0.58);
 
   /* Glas: Füllung und Lichtkante gehören immer zusammen */
   --glass:
-    radial-gradient(70% 90% at 100% 100%, rgb(240 184 160 / 0.13), transparent 70%),
+    radial-gradient(70% 90% at 100% 100%, rgb(240 184 160 / 0.06), transparent 70%),
     linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.07));
   --glass-strong:
-    radial-gradient(60% 120% at 88% 110%, rgb(244 190 166 / 0.4), transparent 70%),
+    radial-gradient(60% 120% at 88% 110%, rgb(244 190 166 / 0.18), transparent 70%),
     linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.14));
   --edge:
     inset 0 1px 0.5px rgb(255 255 255 / 0.42),
@@ -45,6 +44,7 @@
 
   /* Akzent: aktive Auswahl, Fortschritt, Kurve. Pfirsich ist der einzige warme Ton. */
   --color-accent: #f9e3d3;
+  --accent-fill: linear-gradient(112deg, #fff0df, #ffd9c3 55%, #ffc0a8);
   --color-on-accent: #0f3335;
   --glow: 0 0 26px rgb(244 180 150 / 0.55);
   --color-danger: #ffb8a8;
@@ -74,7 +74,7 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-bold: 600;
-  --weight-display: 650;
+  --weight-display: 700;
   --leading-tight: 1.12;
   --leading-body: 1.45;
 
@@ -100,6 +100,7 @@
   --radius-l: 28px;
   --radius-sheet: 34px;
   --radius-full: 999px;
+  --shade: linear-gradient(transparent 12%, rgb(12 50 52 / 0.8) 82%);
   --shadow-float: 0 10px 30px rgb(4 26 28 / 0.34);
   --shadow-sheet: 0 -12px 50px rgb(4 26 28 / 0.5);
   --blur-bar: saturate(1.5) blur(18px);

@@ -62,8 +62,8 @@ export function SleepScreen() {
             const image = art(`sound-${x.id}`)
             return (
               <button key={x.id} type="button" className={s.sound} aria-pressed={on} onClick={() => (on ? stopSound() : startSound(x.id, minutes))}>
-                {image && <img src={image} alt="" draggable={false} />}
-                <Icon name={on ? 'pause' : 'play'} />
+                {image && <img src={image} alt="" loading="lazy" decoding="async" draggable={false} />}
+                <i><Icon name={on ? 'pause' : 'play'} size={20} /></i>
                 <span>
                   <strong>{x.name}</strong>
                   <small>{x.hint}</small>
@@ -73,6 +73,7 @@ export function SleepScreen() {
           })}
         </div>
         <Segmented
+          warm
           label="Klang endet nach"
           options={TIMERS}
           value={kind && endsAt === null ? null : minutes}

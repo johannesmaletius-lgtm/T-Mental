@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { CONFIDENCE } from '../../content/entries'
 import { otherPrompt } from '../../content/prompts'
 import { useEntries } from '../../data/hooks'
@@ -68,7 +69,7 @@ function Belief({ label, value, onChange }: { label: string; value: number; onCh
         {label}
         <output>{value} %</output>
       </div>
-      <input type="range" min={0} max={100} step={5} value={value} onChange={(e) => onChange(Number(e.target.value))} data-scroll-x />
+      <input type="range" min={0} max={100} step={5} value={value} onChange={(e) => onChange(Number(e.target.value))} style={{ '--at': `${value}%` } as CSSProperties} data-scroll-x />
     </label>
   )
 }

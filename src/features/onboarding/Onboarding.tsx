@@ -72,7 +72,7 @@ export function Onboarding() {
         </motion.div>
       </AnimatePresence>
       <div className={s.foot}>
-        <Button wide onClick={next}>{page === 'install' ? 'Trotzdem hier weiter' : page === 'name' ? 'Los geht’s' : 'Weiter'}</Button>
+        <Button wide variant={page === 'install' ? 'secondary' : 'primary'} onClick={next}>{page === 'install' ? 'Trotzdem hier weiter' : page === 'name' ? 'Los geht’s' : 'Weiter'}</Button>
         {page !== 'install' && <Button variant="plain" onClick={pick}>Ich habe eine Sicherung</Button>}
       </div>
       {input}

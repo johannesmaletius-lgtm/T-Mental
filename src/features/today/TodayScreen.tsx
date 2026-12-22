@@ -110,8 +110,11 @@ function ClosingCard({ day, hour }: { day: Day; hour: number }) {
   const closed = day.closedAt !== null
   return (
     <button type="button" className={s.closing} data-evening={(!closed && (hour >= EVENING || hour < 4)) || undefined} onClick={() => openModal({ name: 'closeDay', date: day.date })}>
-      <strong>{closed ? 'Dein Tag' : 'Wie war dein Tag?'}</strong>
-      {closed ? <p>{day.story || day.good || 'Festgehalten. Tippe, um etwas zu ergänzen.'}</p> : <span>Kurz zusammenfassen, in wenigen Schritten</span>}
+      <span>
+        <strong>{closed ? 'Dein Tag' : 'Wie war dein Tag?'}</strong>
+        {closed ? <p>{day.story || day.good || 'Festgehalten. Tippe, um etwas zu ergänzen.'}</p> : <small>Kurz zusammenfassen, in wenigen Schritten</small>}
+      </span>
+      <i><Icon name="forward" size={20} /></i>
     </button>
   )
 }
@@ -144,10 +147,12 @@ export function TodayScreen() {
     >
       {days && entries && sessions && (
         <>
-          <MoodCard day={day} now={now} />
-          {isHeavy(day) && <HelpsCard day={day} />}
-          <ClosingCard day={day} hour={hour} />
-          <WeekStrip today={today} days={days} />
+          <div className={s.now}>
+            <MoodCard day={day} now={now} />
+            {isHeavy(day) && <HelpsCard day={day} />}
+            <ClosingCard day={day} hour={hour} />
+            <WeekStrip today={today} days={days} />
+          </div>
 
           {hour >= 4 && hour < 14 && day.sleepHours === null && (
             <Group>

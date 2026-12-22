@@ -96,6 +96,7 @@ export function BackgroundSound() {
   return (
     <Field label="Klang dazu">
       <ChipRow<NoiseKind | null>
+        wrap
         label="Klang dazu"
         value={kind}
         options={[{ value: null, label: 'Ohne' }, ...SOUNDS.map((x) => ({ value: x.id, label: x.name }))]}

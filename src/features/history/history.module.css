@@ -15,8 +15,9 @@
 .cursor { stroke: var(--color-text-3); stroke-width: 1; }
 .axis { fill: var(--color-text-2); font-size: 11px; }
 
-.calendarHead { display: flex; align-items: center; justify-content: space-between; margin: 0 calc(var(--space-3) * -1) var(--space-2); }
+.calendarHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
 .calendarHead h2 { font-size: var(--text-m); }
+.calendarHead button { background: var(--glass); box-shadow: var(--edge); }
 .calendar { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: var(--space-1); justify-items: center; font-size: var(--text-xs); color: var(--color-text-2); }
 .calendar button { position: relative; width: 100%; max-width: 48px; aspect-ratio: 1; display: grid; place-items: center; color: var(--color-text); font-size: var(--text-s); transition: transform 0.16s ease; }
 .calendar button:active { transform: scale(0.9); }
@@ -24,7 +25,7 @@
 .calendar button span { width: 88%; aspect-ratio: 1; display: grid; place-content: center; justify-items: center; line-height: 1.1; border-radius: 50%; background: var(--cell, transparent); color: var(--cell-on, inherit); }
 .calendar button:has(svg) span { font-size: 0.72rem; font-weight: var(--weight-bold); }
 .calendar button[aria-current] span { outline: 2px solid var(--color-text); outline-offset: 1px; }
-.calendar button[data-text]::after { content: ''; position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--color-text-2); }
+.calendar button[data-text]::after { content: ''; position: absolute; bottom: -2px; width: 4px; height: 4px; border-radius: 50%; background: var(--color-text-2); }
 
 .pattern { display: grid; gap: var(--space-3); }
 .pattern dl { display: grid; gap: var(--space-2); font-size: var(--text-s); }

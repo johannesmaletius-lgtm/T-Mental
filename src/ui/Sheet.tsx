@@ -191,7 +191,7 @@ export function Sheet({ item, title, size = 'large', hideTitle, scene, hero, sta
         tabIndex={-1}
         onKeyDown={keepFocusInside}
       >
-        {shownScene && <Scene key={shownScene} id={shownScene} scroller={body} />}
+        {shownScene && <Scene key={shownScene} id={shownScene} scroller={body} hero={changed ? undefined : hero} />}
         <div className={s.head} {...headHandlers}>
           <div className={s.grabber} />
           <div className={s.bar}>

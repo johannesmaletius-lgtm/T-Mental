@@ -39,9 +39,10 @@
 .quick button:active { transform: scale(0.96); }
 
 .form { display: grid; gap: var(--space-6); }
-.intro h3 { font-size: 1.85rem; letter-spacing: -0.015em; font-weight: var(--weight-display); }
+.intro h3 { font-size: 1.85rem; letter-spacing: -0.025em; font-weight: var(--weight-display); }
 .intro p { margin-top: var(--space-1); color: var(--color-text-2); }
-.done { flex: 1; display: grid; align-content: center; justify-items: center; gap: var(--space-4); text-align: center; padding: var(--space-7) 0; }
+/* Text steht unter dem Motiv, nicht darauf */
+.done { flex: 1; display: grid; align-content: end; justify-items: center; gap: var(--space-4); text-align: center; padding: var(--space-7) 0; }
 .done h3 { font-size: var(--text-2xl); outline: none; }
 .done p { color: var(--color-text-2); max-width: 22em; }
 .done > :last-child { margin-top: var(--space-5); }

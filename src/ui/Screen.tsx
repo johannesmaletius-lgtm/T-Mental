@@ -49,7 +49,7 @@ export function Screen({ title, headline = title, subtitle, scene, hero = 'm', t
 
   return (
     <div className={s.screen} data-title={position}>
-      <Scene id={scene} scroller={scroller} />
+      <Scene id={scene} scroller={scroller} hero={hero} />
       <header className={s.bar}>
         <div className={s.start}>{tab ? <div className={s.brand}><Brand /></div> : <IconButton icon="back" label="Zurück" onClick={pop} />}</div>
         <div className={s.small} aria-hidden="true">{title}</div>

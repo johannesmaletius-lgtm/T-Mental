@@ -94,10 +94,10 @@ export function Chips({ label, options, value, onChange }: { label: string; opti
   )
 }
 
-/** Eins aus vielen, seitlich scrollbar */
-export function ChipRow<T extends string | null>({ label, options, value, onChange }: { label: string; options: Choice<T>[]; value: T; onChange: (v: T) => void }) {
+/** Eins aus vielen, seitlich scrollbar. Mit `wrap` bricht es um, wenn der Bildschirm hoch genug ist. */
+export function ChipRow<T extends string | null>({ label, options, value, onChange, wrap }: { label: string; options: Choice<T>[]; value: T; onChange: (v: T) => void; wrap?: boolean }) {
   return (
-    <div role="radiogroup" aria-label={label} className={s.chipsScroll} data-scroll-x onKeyDown={radioKeys(options, value, onChange)}>
+    <div role="radiogroup" aria-label={label} className={s.chipsScroll} data-scroll-x data-wrap={wrap || undefined} onKeyDown={radioKeys(options, value, onChange)}>
       {options.map((o, i) => (
         <button key={String(o.value)} type="button" role="radio" aria-checked={o.value === value} tabIndex={tabStop(options, value, i)} className={s.chip} onClick={() => onChange(o.value)}>
           {o.label}

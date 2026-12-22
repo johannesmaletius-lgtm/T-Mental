@@ -42,6 +42,9 @@
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .chipsScroll { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; touch-action: pan-x; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); }
 .chipsScroll::-webkit-scrollbar { display: none; }
+@media (min-height: 701px) {
+  .chipsScroll[data-wrap] { flex-wrap: wrap; }
+}
 .chip {
   flex: none;
   min-height: var(--tap);
@@ -76,7 +79,7 @@
 
 /* Texte schreiben */
 .field { display: block; }
-.label { display: block; margin-bottom: var(--space-2); font-size: var(--text-s); font-weight: var(--weight-medium); color: var(--color-text-2); }
+.label { display: block; margin-bottom: var(--space-2); font-size: var(--text-s); font-weight: var(--weight-bold); }
 .input { width: 100%; padding: 14px var(--space-4); border-radius: var(--radius-m); background: var(--glass); box-shadow: var(--edge); line-height: var(--leading-body); }
 .bare { padding: var(--space-5); border-radius: var(--radius-l); font-size: max(16px, 1.08rem); line-height: 1.55; }
 

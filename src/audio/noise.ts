@@ -79,9 +79,9 @@ export function renderNoise(kind: NoiseKind, seconds: number, rate: number): Flo
   return out
 }
 
-/** Dieselbe Aufnahme, bis auf Stille ausgeblendet. */
-export function fadeOut(samples: Float32Array, seconds: number, rate: number): Float32Array {
-  const out = samples.slice(0, Math.min(samples.length, Math.round(seconds * rate)))
-  for (let i = 0; i < out.length; i++) out[i] *= (1 - i / (out.length - 1)) ** 2
+/** Die Schleife ab der Stelle `from`, bis auf Stille ausgeblendet. */
+export function fadeOut(samples: Float32Array, seconds: number, rate: number, from = 0): Float32Array {
+  const out = new Float32Array(Math.min(samples.length, Math.round(seconds * rate)))
+  for (let i = 0; i < out.length; i++) out[i] = samples[(from + i) % samples.length] * (1 - i / (out.length - 1)) ** 2
   return out
 }

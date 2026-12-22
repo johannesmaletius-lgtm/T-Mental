@@ -37,6 +37,16 @@ node scripts/voice.mjs cut otto arrive datei.mp3   # Aufnahme passend zu den Abs
 
 Alle sechs Meditationen sind mit beiden Stimmen eingesprochen. Der Starter-Tarif erlaubt höchstens drei Aufnahmen gleichzeitig.
 
+## Klänge
+
+Regen, Meer, Wind und Tiefes Rauschen sind 20-Sekunden-Schleifen von ElevenLabs (Modell `eleven_text_to_sound_v3`). `scripts/sounds.mjs` holt sie, nimmt Zischen und plötzliche Geräusche heraus und schließt die Naht:
+
+```sh
+node scripts/sounds.mjs rain    # ein Klang, `alle` für alle vier (neue Aufnahme: je 200 Credits)
+```
+
+Liegt die Aufnahme schon in `.aufnahmen/sounds/`, wird sie nur neu bearbeitet.
+
 ## Wo was liegt
 
 | Ordner | Inhalt |

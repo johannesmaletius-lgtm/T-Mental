@@ -4,6 +4,7 @@ import { stopSound, useSound } from '../audio/soundscape'
 import { soundName } from '../content/sounds'
 import { Icon, type IconName } from '../design/icons'
 import { motionTokens } from '../design/motion'
+import { art } from '../design/scenes'
 import { hideToast, openModal, switchTab, useNav, useToast, type Tab } from '../nav/nav'
 import { IconButton } from './controls'
 import s from './Shell.module.css'
@@ -54,9 +55,10 @@ export function PlayingBar() {
     <AnimatePresence>
       {kind && (
         <motion.div className={s.playing} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={motionTokens.soft}>
+          <img src={art(`sound-${kind}`)} alt="" draggable={false} />
           <span>
-            {soundName(kind)}
-            {minutes !== null && `, noch ${minutes} Min.`}
+            <strong>{soundName(kind)}</strong>
+            {minutes !== null && <small>noch {minutes} Min.</small>}
           </span>
           <IconButton icon="pause" label="Klang stoppen" onClick={stopSound} />
         </motion.div>

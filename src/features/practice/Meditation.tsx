@@ -42,7 +42,7 @@ function Timer() {
           </div>
           <div className={s.setup}>
             <Field label="Minuten">
-              <Segmented label="Minuten" options={MINUTES} value={minutes} onChange={setMinutes} />
+              <Segmented accent label="Minuten" options={MINUTES} value={minutes} onChange={setMinutes} />
             </Field>
             <BackgroundSound />
           </div>

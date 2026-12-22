@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { moodLabel } from '../../content/feelings'
+import type { Level } from '../../data/types'
+import { MoodGlyph } from '../../design/MoodGlyph'
 import type { Range, SeriesPoint } from '../../lib/series'
 import { tick } from '../../ui/controls'
 import s from './history.module.css'
@@ -45,10 +47,13 @@ export function MoodChart({ points, range }: { points: SeriesPoint[]; range: Ran
 
   return (
     <div ref={box} className={s.chart}>
-      <p className={s.readout} aria-live="polite">
-        <strong>{shown ? moodLabel(shown.value) : 'Noch keine Stimmung'}</strong>
-        <span>{shown ? shown.label : PER[range]}</span>
-      </p>
+      <div className={s.readout} aria-live="polite">
+        <p>
+          <strong>{shown ? moodLabel(shown.value) : 'Noch keine Stimmung'}</strong>
+          <span>{shown ? shown.label : PER[range]}</span>
+        </p>
+        {shown && <i><MoodGlyph level={Math.round(shown.value) as Level} size={24} line /></i>}
+      </div>
       <svg
         className={s.plot}
         width={width}

@@ -58,8 +58,11 @@ function ClosingCard({ day, hour }: { day: Day; hour: number }) {
   const closed = day.closedAt !== null
   return (
     <button type="button" className={s.closing} data-evening={(!closed && (hour >= EVENING || hour < 4)) || undefined} onClick={() => openModal({ name: 'closeDay', date: day.date })}>
-      <strong>{closed ? 'Dein Tag' : 'Wie war dein Tag?'}</strong>
-      {closed ? <p>{day.story || day.good || 'Festgehalten. Tippe, um etwas zu ergänzen.'}</p> : <span>Kurz zusammenfassen, in wenigen Schritten</span>}
+      <div>
+        <strong>{closed ? 'Dein Tag' : 'Wie war dein Tag?'}</strong>
+        <p>{closed ? day.story || day.good || 'Festgehalten. Tippe, um etwas zu ergänzen.' : 'Kurz zusammenfassen, in wenigen Schritten'}</p>
+      </div>
+      <i><Icon name="forward" size={20} /></i>
     </button>
   )
 }

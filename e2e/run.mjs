@@ -253,7 +253,7 @@ const tests = {
     await tab('Üben'); await settle()
     await page.getByRole('button', { name: /^Schlaf/ }).click(); await settle()
     await page.getByRole('button', { name: /Regen/ }).click(); await settle()
-    await page.getByText('Regen, noch 30 Min.').waitFor()
+    await page.getByText('noch 30 Min.').waitFor()
     await shot('25-klang')
     await tab('Heute')
     await page.getByRole('button', { name: 'Klang stoppen' }).click(); await settle()

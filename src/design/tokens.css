@@ -46,6 +46,8 @@
   /* Akzent: aktive Auswahl, Fortschritt, Kurve. Pfirsich ist der einzige warme Ton. */
   --color-accent: #f9e3d3;
   --color-on-accent: #0f3335;
+  /* Füllung für den einen wichtigen Knopf und die aktive Auswahl */
+  --accent-fill: linear-gradient(105deg, #fdebdc, #fbc4ae);
   --glow: 0 0 26px rgb(244 180 150 / 0.55);
   --color-danger: #ffb8a8;
 

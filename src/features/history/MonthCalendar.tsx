@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { moodLabel } from '../../content/feelings'
 import type { Day } from '../../data/types'
+import { MoodGlyph } from '../../design/MoodGlyph'
 import { addMonths, formatLongDay, formatMonth, monthGrid, monthOf, WEEKDAYS } from '../../lib/dates'
 import { push } from '../../nav/nav'
 import { IconButton } from '../../ui/controls'
@@ -35,7 +36,10 @@ export function MonthCalendar({ today, days, written }: { today: string; days: D
               style={mood ? ({ '--cell': `var(--mood-${mood})`, '--cell-on': `var(--mood-on-${mood})` } as CSSProperties) : undefined}
               onClick={() => push({ name: 'day', date })}
             >
-              <span>{Number(date.slice(8))}</span>
+              <span>
+                {Number(date.slice(8))}
+                {mood && <MoodGlyph level={mood} size={14} line />}
+              </span>
             </button>
           )
         })}

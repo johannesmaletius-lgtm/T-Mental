@@ -54,10 +54,11 @@ function radioKeys<T>(options: Choice<T>[], value: T | null, onChange: (v: T) =>
 const tabStop = <T,>(options: Choice<T>[], value: T | null, i: number) =>
   options.some((o) => o.value === value) ? (options[i].value === value ? 0 : -1) : i === 0 ? 0 : -1
 
-export function Segmented<T extends string | number | null>({ label, options, value, onChange }: { label: string; options: Choice<T>[]; value: T; onChange: (v: T) => void }) {
+/** `accent` für Werte, mit denen gleich etwas startet, z. B. Minuten */
+export function Segmented<T extends string | number | null>({ label, options, value, onChange, accent }: { label: string; options: Choice<T>[]; value: T; onChange: (v: T) => void; accent?: boolean }) {
   const id = useId()
   return (
-    <div role="radiogroup" aria-label={label} className={s.segmented} onKeyDown={radioKeys(options, value, onChange)}>
+    <div role="radiogroup" aria-label={label} className={s.segmented} data-accent={accent || undefined} onKeyDown={radioKeys(options, value, onChange)}>
       {options.map((o, i) => (
         <button key={String(o.value)} type="button" role="radio" aria-checked={o.value === value} tabIndex={tabStop(options, value, i)} className={s.segment} onClick={() => onChange(o.value)}>
           {o.value === value && <motion.div layoutId={id} className={s.thumb} transition={motionTokens.soft} />}
@@ -93,10 +94,10 @@ export function Chips({ label, options, value, onChange }: { label: string; opti
   )
 }
 
-/** Eins aus vielen, seitlich scrollbar */
-export function ChipRow<T extends string | null>({ label, options, value, onChange }: { label: string; options: Choice<T>[]; value: T; onChange: (v: T) => void }) {
+/** Eins aus vielen, seitlich scrollbar oder mit `wrap` umbrechend */
+export function ChipRow<T extends string | null>({ label, options, value, onChange, wrap }: { label: string; options: Choice<T>[]; value: T; onChange: (v: T) => void; wrap?: boolean }) {
   return (
-    <div role="radiogroup" aria-label={label} className={s.chipsScroll} data-scroll-x onKeyDown={radioKeys(options, value, onChange)}>
+    <div role="radiogroup" aria-label={label} className={s.chipsScroll} data-scroll-x={!wrap || undefined} data-wrap={wrap || undefined} onKeyDown={radioKeys(options, value, onChange)}>
       {options.map((o, i) => (
         <button key={String(o.value)} type="button" role="radio" aria-checked={o.value === value} tabIndex={tabStop(options, value, i)} className={s.chip} onClick={() => onChange(o.value)}>
           {o.label}

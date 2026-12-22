@@ -50,5 +50,5 @@
 .content[data-hero='l'] .titleBlock { padding-top: var(--hero-l); }
 .content[data-hero='m'] .titleBlock { padding-top: var(--hero-m); }
 .content[data-hero='s'] .titleBlock { padding-top: var(--hero-s); }
-.title { font-size: var(--text-2xl); font-weight: var(--weight-display); letter-spacing: -0.02em; text-shadow: 0 1px 18px rgb(8 40 42 / 0.35); }
+.title { font-size: var(--text-2xl); font-weight: var(--weight-display); letter-spacing: -0.03em; text-shadow: 0 1px 18px rgb(8 40 42 / 0.35); }
 .subtitle { margin-top: var(--space-1); color: var(--color-text-2); }

@@ -393,6 +393,54 @@ const tests = {
     await page.getByRole('textbox').fill('Ich schaffe das nie')
     await shot('24-gedanke')
   },
+  async 'Schlafklänge sind nahtlose Aufnahmen'(open) {
+    const { page, tab, settle } = await open()
+    await page.evaluate(() => {
+      window.played = []
+      const play = HTMLMediaElement.prototype.play
+      HTMLMediaElement.prototype.play = function () { window.played.push(this.src); return play.call(this) }
+    })
+    await tab('Üben'); await settle()
+    await page.getByRole('button', { name: /^Schlaf/ }).click(); await settle()
+    for (const name of ['Regen', 'Meer', 'Wind', 'Tiefes Rauschen']) {
+      await page.evaluate(() => { window.played = [] })
+      await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+      // Zuerst kommt eine stille Datei, dann die Schleife.
+      await page.waitForFunction(() => window.played.length > 1)
+      const loop = await page.evaluate(async () => {
+        const view = new DataView(await (await fetch(window.played.at(-1))).arrayBuffer())
+        const left = (i) => view.getInt16(44 + i * 4, true)
+        const count = view.getUint32(40, true) / 4
+        let step = 0
+        let loud = 0
+        for (let i = 1; i < count; i++) { step = Math.max(step, Math.abs(left(i) - left(i - 1))); loud += left(i) ** 2 }
+        return { stereo: view.getUint16(22, true) === 2, seconds: count / view.getUint32(24, true), step, seam: Math.abs(left(0) - left(count - 1)), loud: Math.sqrt(loud / count) }
+      })
+      assert.ok(loop.stereo && loop.seconds === 60 && loop.loud > 500 && loop.seam <= loop.step, `${name}: ${JSON.stringify(loop)}`)
+    }
+  },
+  async 'Schlafklang blendet am Ende des Timers aus'(open) {
+    const { page, tab, settle } = await open()
+    await page.evaluate(() => {
+      window.played = []
+      const play = HTMLMediaElement.prototype.play
+      HTMLMediaElement.prototype.play = function () { window.element = this; window.played.push(this.src); return play.call(this) }
+    })
+    await tab('Üben'); await settle()
+    await page.getByRole('button', { name: /^Schlaf/ }).click(); await settle()
+    await page.getByRole('button', { name: /^Meer/ }).click()
+    await page.waitForFunction(() => window.played.length === 2)
+    await page.evaluate(() => { const now = Date.now; Date.now = () => now() + 29.8 * 60_000 })
+    await page.waitForFunction(() => window.played.length === 3)
+    const tail = await page.evaluate(async () => {
+      const view = new DataView(await (await fetch(window.played[2])).arrayBuffer())
+      const loud = (from, to) => { let sum = 0; for (let i = from * 32000; i < to * 32000; i++) sum += Math.abs(view.getInt16(44 + i * 4, true)); return sum / (to - from) / 32000 }
+      return { seconds: view.getUint32(40, true) / 4 / view.getUint32(24, true), start: loud(0, 2), end: loud(19, 20) }
+    })
+    assert.ok(tail.seconds === 20 && tail.start > 300 && tail.end < tail.start / 50, JSON.stringify(tail))
+    await page.evaluate(() => { window.element.currentTime = 19.7 })
+    await page.getByRole('button', { name: /^Meer/, pressed: false }).waitFor()
+  },
   async 'Schlafklang läuft weiter und hört auf'(open) {
     const { page, shot, tab, settle } = await open()
     await tab('Üben'); await settle()

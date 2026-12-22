@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GUIDED, VOICES, type GuidedSession } from '../content/guided'
 import { GuidedPlayer, guidedSeconds, type Speaker } from './guided'
+import { SOUNDS } from '../content/sounds'
+import { cutLoop, LOOP_SECONDS, loopFile, MARGIN } from './loops'
 import { fadeOut, renderNoise, type NoiseKind } from './noise'
 import { recordingFor } from './voice'
 import { encodeWav } from './wav'
@@ -9,12 +11,17 @@ const RATE = 8000
 
 describe('encodeWav', () => {
   it('schreibt einen gültigen Kopf und begrenzt Spitzen', () => {
-    const view = new DataView(encodeWav(new Float32Array([0, 1, -1, 5]), 24000))
+    const view = new DataView(encodeWav([new Float32Array([0, 1, -1, 5])], 24000))
     const text = (o: number) => String.fromCharCode(...[0, 1, 2, 3].map((i) => view.getUint8(o + i)))
     expect([text(0), text(8), text(36)]).toEqual(['RIFF', 'WAVE', 'data'])
     expect(view.getUint32(24, true)).toBe(24000)
     expect(view.getUint32(40, true)).toBe(8)
     expect([44, 46, 48, 50].map((o) => view.getInt16(o, true))).toEqual([0, 32767, -32767, 32767])
+  })
+  it('verschränkt links und rechts', () => {
+    const view = new DataView(encodeWav([new Float32Array([1, 1]), new Float32Array([0, -1])], 32000))
+    expect([view.getUint16(22, true), view.getUint32(28, true), view.getUint16(32, true), view.getUint32(40, true)]).toEqual([2, 128000, 4, 8])
+    expect([44, 46, 48, 50].map((o) => view.getInt16(o, true))).toEqual([32767, 0, 32767, -32767])
   })
 })
 
@@ -34,6 +41,29 @@ describe('renderNoise', () => {
     expect(f).toHaveLength(50)
     expect(f[0]).toBe(1)
     expect(f.at(-1)).toBe(0)
+  })
+  it('blendet dort aus, wo der Klang gerade ist, auch über die Naht', () => {
+    const f = fadeOut(new Float32Array([1, 2, 3, 4]), 3, 1, 7)
+    expect([...f]).toEqual([4, 0.25, 0])
+  })
+})
+
+describe('Klangschleifen', () => {
+  it('für jeden Klang gibt es eine Aufnahme', () => {
+    for (const { id } of SOUNDS) expect(loopFile(id)).toContain(`sounds/${id}.mp3`)
+  })
+  // MP3-Dekoder stellen je nach Browser unterschiedlich viel Stille voran.
+  it.each([0, 0.05, 0.2])('schließt nahtlos, auch wenn der Dekoder %s s verschiebt', (delay) => {
+    const at = (i: number) => Math.sin((2 * Math.PI * 3 * i) / (LOOP_SECONDS * RATE))
+    const decoded = new Float32Array((LOOP_SECONDS + 2 * MARGIN) * RATE)
+    for (let i = delay * RATE; i < decoded.length; i++) decoded[i] = at(i - delay * RATE)
+    const [loop] = cutLoop([decoded], RATE)
+    expect(loop).toHaveLength(LOOP_SECONDS * RATE)
+    const step = loop.reduce((max, v, i) => (i ? Math.max(max, Math.abs(v - loop[i - 1])) : max), 0)
+    expect(Math.abs(loop[0] - loop.at(-1)!)).toBeLessThanOrEqual(step * 1.01)
+  })
+  it('meldet eine zu kurze Aufnahme', () => {
+    expect(() => cutLoop([new Float32Array(RATE)], RATE)).toThrow()
   })
 })
 

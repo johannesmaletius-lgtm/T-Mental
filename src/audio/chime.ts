@@ -26,7 +26,7 @@ export function renderChime(kind: ChimeKind): Float32Array {
 let element: HTMLAudioElement | null = null
 const urls = new Map<string, string>()
 const cached = (key: string, make: () => Float32Array) => {
-  if (!urls.has(key)) urls.set(key, wavUrl(make(), RATE))
+  if (!urls.has(key)) urls.set(key, wavUrl([make()], RATE))
   return urls.get(key)!
 }
 

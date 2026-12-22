@@ -1,0 +1,14 @@
+.sounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
+.sound { min-height: 104px; padding: var(--space-4); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); border-radius: var(--radius-l); background: var(--color-surface); transition: transform 0.18s ease, background-color 0.2s ease, color 0.2s ease; }
+.sound:active { transform: scale(0.97); }
+.sound[aria-pressed='true'] { background: var(--color-accent); color: var(--color-on-accent); }
+.sound strong { display: block; font-weight: var(--weight-bold); }
+.sound small { font-size: var(--text-xs); opacity: 0.7; }
+
+.nights { display: grid; gap: var(--space-4); }
+.nights h2 { font-size: var(--text-m); }
+.bars { display: grid; grid-template-columns: repeat(7, 1fr); }
+.night { display: grid; justify-items: center; gap: 6px; font-size: var(--text-xs); color: var(--color-text-2); }
+.night button { width: 100%; height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; color: var(--color-text); font-size: var(--text-xs); }
+.night i { display: block; width: 20px; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--color-accent); transition: height 0.35s ease; }
+.night i[data-empty] { background: var(--color-fill-strong); }

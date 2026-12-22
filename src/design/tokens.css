@@ -1,0 +1,128 @@
+/*
+ * T-Mental – Gestaltungswerte
+ * ───────────────────────────
+ * Hier entsteht der Look. Alle Farben, Schriften, Abstände und Rundungen der App
+ * kommen aus dieser Datei. Bewegungen stehen in motion.ts, Symbole in icons.tsx,
+ * Stimmungszeichen in MoodGlyph.tsx.
+ *
+ * Aktuell absichtlich neutral grau.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Flächen */
+  --color-bg: #f2f2f2;
+  --color-surface: #ffffff;
+  --color-fill: #e9e9e9;
+  --color-fill-strong: #dcdcdc;
+  --color-bar: rgb(250 250 250 / 0.82);
+  --color-scrim: rgb(0 0 0 / 0.32);
+
+  /* Schrift und Linien */
+  --color-text: #161616;
+  --color-text-2: #5f5f5f;
+  --color-text-3: #6e6e6e;
+  --color-line: #e2e2e2;
+
+  /* Akzent: wichtigste Knöpfe, aktive Auswahl, Fortschritt */
+  --color-accent: #161616;
+  --color-on-accent: #ffffff;
+  --color-danger: #b3261e;
+
+  /* Stimmung 1 (schlecht) bis 5 (sehr gut) */
+  --mood-1: #c9c9c9;
+  --mood-2: #a8a8a8;
+  --mood-3: #858585;
+  --mood-4: #5e5e5e;
+  --mood-5: #2b2b2b;
+  --mood-on-1: #161616;
+  --mood-on-2: #161616;
+  --mood-on-3: #161616;
+  --mood-on-4: #ffffff;
+  --mood-on-5: #ffffff;
+
+  /* Schrift */
+  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --text-xs: 0.76rem;
+  --text-s: 0.88rem;
+  --text-m: 1rem;
+  --text-l: 1.2rem;
+  --text-xl: 1.65rem;
+  --text-2xl: 2rem;
+  --text-3xl: 3.4rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-display: 700;
+  --leading-tight: 1.15;
+  --leading-body: 1.45;
+
+  /* Abstände */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 28px;
+  --space-7: 40px;
+  --space-8: 64px;
+  --gutter: 20px;
+
+  /* Formen */
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-sheet: 28px;
+  --radius-full: 999px;
+  --shadow-card: none;
+  --shadow-float: 0 6px 24px rgb(0 0 0 / 0.12);
+  --shadow-sheet: 0 -8px 40px rgb(0 0 0 / 0.14);
+  --blur-bar: saturate(1.6) blur(20px);
+
+  /* Größen */
+  --tap: 44px;
+  --tabbar: 60px;
+  --content: 560px;
+
+  /* Von der App gesetzt, nicht ändern */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --keyboard: 0px;
+}
+
+/* Dunkel. main.tsx setzt data-theme immer auf „light“ oder „dark“. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #0e0e0e;
+  --color-surface: #1b1b1b;
+  --color-fill: #2a2a2a;
+  --color-fill-strong: #383838;
+  --color-bar: rgb(30 30 30 / 0.8);
+  --color-scrim: rgb(0 0 0 / 0.55);
+
+  --color-text: #f3f3f3;
+  --color-text-2: #ababab;
+  --color-text-3: #979797;
+  --color-line: #2c2c2c;
+
+  --color-accent: #f3f3f3;
+  --color-on-accent: #161616;
+  --color-danger: #ff8a80;
+
+  --mood-1: #474747;
+  --mood-2: #636363;
+  --mood-3: #8a8a8a;
+  --mood-4: #b4b4b4;
+  --mood-5: #e8e8e8;
+  --mood-on-1: #ffffff;
+  --mood-on-2: #ffffff;
+  --mood-on-3: #161616;
+  --mood-on-4: #161616;
+  --mood-on-5: #161616;
+
+  --shadow-float: 0 6px 24px rgb(0 0 0 / 0.5);
+  --shadow-sheet: 0 -8px 40px rgb(0 0 0 / 0.5);
+}

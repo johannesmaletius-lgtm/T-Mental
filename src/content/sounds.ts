@@ -6,6 +6,6 @@ export const SOUNDS: { id: NoiseKind; name: string; hint: string }[] = [
   { id: 'wind', name: 'Wind', hint: 'Weit und weich' },
   { id: 'brown', name: 'Tiefes Rauschen', hint: 'Deckt Geräusche ab' },
 ]
-export const soundName = (id: NoiseKind) => SOUNDS.find((s) => s.id === id)!.name
+export const soundName = (id: NoiseKind) => SOUNDS.find((s) => s.id === id)?.name ?? 'Klang'
 /** Minuten, `null` = läuft weiter */
 export const SOUND_TIMERS: (number | null)[] = [15, 30, 60, null]

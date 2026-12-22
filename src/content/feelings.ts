@@ -2,10 +2,10 @@ import type { Level } from '../data/types'
 
 export const MOODS: { level: Level; label: string }[] = [
   { level: 1, label: 'Schlecht' },
-  { level: 2, label: 'Eher schlecht' },
-  { level: 3, label: 'Mittel' },
+  { level: 2, label: 'Naja' },
+  { level: 3, label: 'Okay' },
   { level: 4, label: 'Gut' },
-  { level: 5, label: 'Sehr gut' },
+  { level: 5, label: 'Super' },
 ]
 export const moodLabel = (level: number) => MOODS[Math.min(5, Math.max(1, Math.round(level))) - 1].label
 

@@ -1,0 +1,28 @@
+.week { display: grid; grid-template-columns: repeat(7, 1fr); }
+.week button { display: grid; justify-items: center; gap: 6px; padding: var(--space-2) 0; font-size: var(--text-xs); color: var(--color-text-2); transition: transform 0.16s ease; }
+.week button:active { transform: scale(0.92); }
+.week button:disabled { opacity: 0.4; }
+.week button[aria-current] { color: var(--color-text); font-weight: var(--weight-bold); }
+
+.mood { display: grid; gap: var(--space-4); }
+.mood h2 { font-size: var(--text-l); }
+.more { overflow: hidden; }
+.details { width: 100%; min-height: var(--tap); padding-top: var(--space-3); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); border-top: 1px solid var(--color-line); font-size: var(--text-s); }
+.details span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+.closing { width: 100%; display: grid; gap: var(--space-2); padding: var(--space-6) var(--space-5); border-radius: var(--radius-l); background: var(--color-surface); transition: transform 0.2s ease; }
+.closing:active { transform: scale(0.985); }
+.closing[data-evening] { background: var(--color-accent); color: var(--color-on-accent); }
+.closing strong { font-family: var(--font-display); font-size: var(--text-xl); line-height: var(--leading-tight); font-weight: var(--weight-display); }
+.closing span { opacity: 0.75; }
+.closing p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.quick button { min-height: 92px; padding: var(--space-3); display: flex; flex-direction: column; justify-content: space-between; border-radius: var(--radius-m); background: var(--color-surface); font-size: var(--text-s); font-weight: var(--weight-medium); transition: transform 0.18s ease; }
+.quick button:active { transform: scale(0.96); }
+
+.form { display: grid; gap: var(--space-6); }
+.done { flex: 1; display: grid; align-content: center; justify-items: center; gap: var(--space-4); text-align: center; padding: var(--space-7) 0; }
+.done h3 { font-size: var(--text-2xl); outline: none; }
+.done p { color: var(--color-text-2); max-width: 22em; }
+.done > :last-child { margin-top: var(--space-5); }

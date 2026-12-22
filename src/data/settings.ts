@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { createStore } from '../lib/store'
 
 export interface Settings {
   onboarded: boolean
@@ -20,7 +20,6 @@ export const DEFAULT_SETTINGS: Settings = {
 }
 
 const KEY = 't-mental:settings'
-const listeners = new Set<() => void>()
 
 /** Übernimmt nur bekannte Felder mit passendem Typ. */
 export function cleanSettings(raw: unknown): Settings {
@@ -43,33 +42,25 @@ function read(): Settings {
     return { ...DEFAULT_SETTINGS }
   }
 }
-let current = read()
+const store = createStore(read())
 
-export const getSettings = () => current
+export const getSettings = store.get
+export const useSettings = store.use
 
 export function setSettings(patch: Partial<Settings>) {
-  current = { ...current, ...patch }
+  store.set({ ...store.get(), ...patch })
   try {
-    localStorage.setItem(KEY, JSON.stringify(current))
+    localStorage.setItem(KEY, JSON.stringify(store.get()))
   } catch {
     // Ohne Speicher gelten die Einstellungen bis zum Schließen.
   }
-  listeners.forEach((l) => l())
 }
 
 export function resetSettings() {
-  current = { ...DEFAULT_SETTINGS }
+  store.set({ ...DEFAULT_SETTINGS })
   try {
     localStorage.removeItem(KEY)
   } catch {
     // siehe oben
   }
-  listeners.forEach((l) => l())
-}
-
-export function useSettings(): Settings {
-  return useSyncExternalStore((l) => {
-    listeners.add(l)
-    return () => listeners.delete(l)
-  }, getSettings)
 }

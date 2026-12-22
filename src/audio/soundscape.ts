@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from 'react'
 import { soundName } from '../content/sounds'
 import { logSession } from '../data/sessions'
+import { createStore } from '../lib/store'
 import { fadeOut, renderNoise, type NoiseKind } from './noise'
 import { wavUrl } from './wav'
 
@@ -19,19 +19,14 @@ export interface SoundState {
  * auf dem iPhone weiter, wenn der Bildschirm aus ist. Weil dort die Lautstärke nicht
  * per Code änderbar ist, ist das Ausblenden am Ende eine eigene, leiser werdende Aufnahme.
  */
-let state: SoundState = { kind: null, endsAt: null }
+const store = createStore<SoundState>({ kind: null, endsAt: null })
+export const useSound = store.use
 let element: HTMLAudioElement | null = null
 let startedAt = 0
 let fading = false
 let timer: ReturnType<typeof setTimeout> | undefined
 let run = 0
 const rendered = new Map<NoiseKind, { loop: string; tail: string }>()
-const listeners = new Set<() => void>()
-
-const update = (next: SoundState) => {
-  state = next
-  listeners.forEach((l) => l())
-}
 
 function urlsFor(kind: NoiseKind) {
   let urls = rendered.get(kind)
@@ -44,25 +39,33 @@ function urlsFor(kind: NoiseKind) {
 }
 
 function beginFade() {
-  if (!element || !state.kind || fading) return
+  const { kind } = store.get()
+  if (!element || !kind || fading) return
   fading = true
   element.loop = false
-  element.src = urlsFor(state.kind).tail
+  element.src = urlsFor(kind).tail
   element.play().catch(stopSound)
 }
 
+/** Millisekunden bis zum Ausblenden, `null` ohne Timer */
+const untilFade = () => {
+  const { endsAt } = store.get()
+  return endsAt === null ? null : endsAt - FADE_SECONDS * 1000 - Date.now()
+}
 const checkTimer = () => {
-  if (state.endsAt !== null && Date.now() >= state.endsAt - FADE_SECONDS * 1000) beginFade()
+  const left = untilFade()
+  if (left !== null && left <= 0) beginFade()
 }
 
 function schedule() {
   clearTimeout(timer)
-  if (state.endsAt !== null) timer = setTimeout(checkTimer, Math.max(0, state.endsAt - FADE_SECONDS * 1000 - Date.now()) + 50)
+  const left = untilFade()
+  if (left !== null) timer = setTimeout(checkTimer, Math.max(0, left) + 50)
 }
 
 /** Muss direkt aus einem Tippen heraus aufgerufen werden. */
 export function startSound(kind: NoiseKind, minutes: number | null) {
-  if (state.kind) finishSession()
+  if (store.get().kind) finishSession()
   if (!element) {
     element = new Audio()
     // Bei ausgeschaltetem Bildschirm laufen Timer ungenau, `timeupdate` dagegen weiter.
@@ -75,7 +78,7 @@ export function startSound(kind: NoiseKind, minutes: number | null) {
   element.loop = true
   element.src = wavUrl(new Float32Array(RATE / 10), RATE)
   element.play().catch(() => {})
-  update({ kind, endsAt: minutes === null ? null : Date.now() + minutes * 60_000 })
+  store.set({ kind, endsAt: minutes === null ? null : Date.now() + minutes * 60_000 })
   schedule()
 
   // Erst die Oberfläche reagieren lassen, dann rechnen.
@@ -91,30 +94,22 @@ export function startSound(kind: NoiseKind, minutes: number | null) {
 }
 
 export function setSoundTimer(minutes: number | null) {
-  if (!state.kind || fading) return
-  update({ ...state, endsAt: minutes === null ? null : Date.now() + minutes * 60_000 })
+  if (!store.get().kind || fading) return
+  store.set({ ...store.get(), endsAt: minutes === null ? null : Date.now() + minutes * 60_000 })
   schedule()
 }
 
 function finishSession() {
-  if (state.kind) void logSession('sound', state.kind, (Date.now() - startedAt) / 1000).catch(() => {})
+  const { kind } = store.get()
+  if (kind) void logSession('sound', kind, (Date.now() - startedAt) / 1000).catch(() => {})
 }
 
 export function stopSound() {
-  if (!state.kind) return
+  if (!store.get().kind) return
   finishSession()
   run++
   clearTimeout(timer)
   fading = false
   element?.pause()
-  update({ kind: null, endsAt: null })
+  store.set({ kind: null, endsAt: null })
 }
-
-export const useSound = () =>
-  useSyncExternalStore(
-    (l) => {
-      listeners.add(l)
-      return () => listeners.delete(l)
-    },
-    () => state,
-  )

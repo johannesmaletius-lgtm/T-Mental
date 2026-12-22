@@ -1,0 +1,22 @@
+.search { position: relative; }
+.search svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--color-text-3); pointer-events: none; }
+.search input { width: 100%; min-height: 46px; padding: 0 44px; border-radius: var(--radius-full); background: var(--color-fill); }
+.search button { position: absolute; right: 1px; top: 1px; }
+.search input::-webkit-search-cancel-button { display: none; }
+.tools { display: grid; gap: var(--space-3); }
+
+.day { display: grid; gap: var(--space-3); }
+.day > h2 { font-size: var(--text-s); font-weight: var(--weight-medium); color: var(--color-text-2); }
+
+.form { display: grid; gap: var(--space-5); flex: 1; align-content: start; }
+.prompt { display: flex; align-items: flex-start; gap: var(--space-2); }
+.prompt h3 { flex: 1; font-size: var(--text-xl); padding-top: 6px; }
+.numbered { display: grid; gap: var(--space-3); }
+.belief { display: grid; gap: var(--space-2); }
+.belief div { display: flex; justify-content: space-between; font-size: var(--text-s); color: var(--color-text-2); }
+.belief output { color: var(--color-text); font-weight: var(--weight-bold); }
+.belief input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: linear-gradient(var(--color-fill-strong), var(--color-fill-strong)) center / 100% 6px no-repeat; touch-action: pan-y; }
+.belief input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 2px 8px rgb(0 0 0 / 0.2); }
+.belief input::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--color-accent); }
+.quote { padding: var(--space-4); border-radius: var(--radius-m); background: var(--color-fill); }
+.quote small { display: block; color: var(--color-text-2); font-size: var(--text-s); margin-bottom: var(--space-1); }

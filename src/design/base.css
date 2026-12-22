@@ -1,0 +1,78 @@
+/* Grundregeln, damit sich die Web-App wie eine installierte App verhält. */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* Nur iPhone und iPad: Schriftgröße folgt der Einstellung des Systems. */
+@supports (-webkit-touch-callout: none) {
+  html { font: -apple-system-body; }
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--color-bg);
+}
+body {
+  position: fixed;
+  inset: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-m);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+#root { height: 100%; }
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  letter-spacing: inherit;
+}
+button { cursor: pointer; text-align: inherit; }
+input, textarea {
+  /* Unter 16px zoomt das iPhone beim Antippen hinein. */
+  font-size: max(16px, 1rem);
+  user-select: text;
+  -webkit-user-select: text;
+  outline: none;
+}
+textarea { resize: none; display: block; width: 100%; }
+::placeholder { color: var(--color-text-3); opacity: 1; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-family: var(--font-display); line-height: var(--leading-tight); font-weight: var(--weight-bold); text-wrap: balance; }
+p { text-wrap: pretty; overflow-wrap: anywhere; }
+svg { display: block; flex: none; }
+
+:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, [tabindex='-1']:focus-visible { outline: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

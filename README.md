@@ -2,6 +2,10 @@
 
 Ein ruhiger Ort für den eigenen Tag: Stimmung antippen, den Tag zusammenfassen, Lerntagebuch, Atemübungen, geführte Audios, Schlaf und Verlauf. Alles bleibt auf dem Gerät.
 
+**App öffnen:** https://johannesmaletius-lgtm.github.io/T-Mental/ (iPhone: in Safari öffnen, Teilen, „Zum Home-Bildschirm“)
+
+Jede Änderung auf `main` geht nach bestandenen Tests von selbst online.
+
 - Was die App kann und wie sie aufgebaut ist: [design/APP-PLAN.md](design/APP-PLAN.md)
 - Was an Design noch fehlt: [design/AUFTRAG-CHATGPT.md](design/AUFTRAG-CHATGPT.md)
 - Was andere Apps gut machen, Kritik und was daraus wurde: [docs/RECHERCHE.md](docs/RECHERCHE.md)

@@ -3,7 +3,7 @@
 Zuerst [APP-PLAN.md](APP-PLAN.md) lesen, dann die Bilder in `design/stand/` ansehen. Das ist die laufende App mit deinem Liquid-Glass-Look.
 Dein Stil sitzt. Jetzt fehlen saubere Einzelbilder ohne Schrift und die Bildschirme, für die es noch keinen Entwurf gibt.
 
-**Stand:** A und B sind eingebaut. **Als Nächstes:** C, dann D, dann E.
+**Stand:** A bis D sind eingebaut. **Als Nächstes:** E.
 
 ## Regeln für alles
 

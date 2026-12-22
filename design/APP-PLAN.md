@@ -55,4 +55,4 @@ Später, noch nicht gestalten: 7-Tage-Programme, KI-Begleiter, Erinnerungen, App
 - **Claude**: die App selbst, alles in `src/`. Übernimmt die Entwürfe und baut die Bilder ein.
 
 Bilder tauschen sich von selbst aus: Liegt eine Datei mit dem richtigen Namen in `design/art/`, nimmt die App sie beim nächsten Bauen.
-Die 21 Hintergründe und die Ebenen `orb`, `breath-front` und `sleep-front` sind eingebaut. Bei den Karten laufen bis Paket C Ausschnitte aus den Entwürfen (`design/art/vorlaeufig/`).
+Hintergründe, Ebenen, Kartenmotive und Symbole (Pakete A bis D) sind eingebaut.

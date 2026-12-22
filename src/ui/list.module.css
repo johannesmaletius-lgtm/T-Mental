@@ -17,10 +17,12 @@ button.row:active { background: var(--color-fill); }
 .pill { position: relative; width: 100%; min-height: 84px; padding: var(--space-3) var(--space-5) var(--space-3) var(--space-4); display: flex; align-items: center; gap: var(--space-3); border-radius: 42px; background: var(--glass); box-shadow: var(--edge); overflow: hidden; transition: transform 0.18s ease; }
 .pill:active { transform: scale(0.98); }
 .pill::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--edge); pointer-events: none; }
-.pill img { position: absolute; right: 0; top: 0; width: 48%; height: 100%; object-fit: cover; object-position: 50% 50%; opacity: 0.8; -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); mask-image: linear-gradient(90deg, transparent, #000 70%); }
-.pill:has(img) .texts { padding-right: 9%; text-shadow: 0 1px 8px rgb(8 40 42 / 0.6); }
+.pill img { position: absolute; right: 0; top: 0; width: 48%; height: 100%; object-fit: cover; object-position: 50% 50%; opacity: 0.9; -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); }
+/* Rechts bleibt Platz fürs Motiv */
+.pill:has(img) .texts { padding-right: 76px; text-shadow: 0 1px 8px rgb(8 40 42 / 0.6); }
+.pill small { -webkit-line-clamp: 3; }
+.heading { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); }
 .pill > :not(img) { position: relative; }
-.pill .trail { padding: 3px 10px; border-radius: var(--radius-full); background: rgb(14 52 54 / 0.62); color: var(--color-text); font-size: var(--text-xs); }
 .danger { color: var(--color-danger); }
 .empty { padding: var(--space-7) var(--space-5); text-align: center; color: var(--color-text-2); display: grid; justify-items: center; gap: var(--space-4); }
 .empty h2 { color: var(--color-text); font-size: var(--text-l); }

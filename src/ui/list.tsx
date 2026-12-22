@@ -54,10 +54,12 @@ export function Pill({ title, detail, icon, image, trail, onClick }: Pick<RowPro
       {image && <img src={image} alt="" draggable={false} />}
       <span className={s.lead}><Icon name={icon} size={22} /></span>
       <span className={s.texts}>
-        <strong>{title}</strong>
+        <span className={s.heading}>
+          <strong>{title}</strong>
+          {trail && <small>{trail}</small>}
+        </span>
         {detail && <small>{detail}</small>}
       </span>
-      {trail && <span className={s.trail}>{trail}</span>}
     </button>
   )
 }

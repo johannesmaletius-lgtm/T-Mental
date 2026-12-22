@@ -1,9 +1,9 @@
 import type { Level } from '../data/types'
 
-/* Gesichter aus design/brand/icons (sad, neutral, mood, happy). Stufe 2 liegt zwischen „sad“ und „neutral“. */
+/* Gesichter aus design/brand/icons (sad, low, neutral, mood, happy) */
 const MOUTH: Record<Level, string> = {
   1: 'M8.1 15.9c1-1.7 2.4-2.5 3.9-2.5s2.9.8 3.9 2.5',
-  2: 'M8.6 15.6c1-.8 2.1-1.200 3.4-1.200s2.400.4 3.400 1.200',
+  2: 'M8.5 15.5q3.5-2.2 7 0',
   3: 'M8.800 15.100h6.400',
   4: 'M8.200 13.400c1 1.700 2.300 2.600 3.800 2.600s2.800-.9 3.800-2.600',
   5: 'M7.800 12.800c1.300 2.100 2.600 3.300 4.200 3.300s2.900-1.200 4.200-3.300z',

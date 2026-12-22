@@ -38,6 +38,8 @@
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  /* So viel verdeckt die Leiste oben, siehe keyboard.ts */
+  scroll-padding-top: calc(60px + var(--safe-top));
   outline: none;
 }
 .content {

@@ -1,3 +1,4 @@
+import { trackKeyboard, writing } from './keyboard'
 import { depth, getNav, goBack, onNavChange, toast } from './nav/nav'
 
 /** Alles, was die Web-App an das Gerät anpasst. */
@@ -6,8 +7,8 @@ export const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.
 export const isInstalled = () =>
   matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
 
-/** Um so viel ist die App höher als das Fenster, das der Browser meldet. */
-let missing = 0
+/** So hoch ist die App ohne Tastatur. */
+let appHeight = 0
 
 /**
  * iOS 26 meldet Apps vom Homescreen die Höhe ohne Statusleiste (WebKit-Fehler 301108).
@@ -15,44 +16,31 @@ let missing = 0
  * das Fenster später richtig gemeldet wird. So springt nichts.
  */
 function fillScreen() {
-  if (!isIOS || !isInstalled()) return
   const root = document.documentElement
+  let width = 0
   const update = () => {
-    if (root.hasAttribute('data-keyboard')) return
+    // Mit offener Tastatur stimmt `innerHeight` auf dem iPhone nicht.
+    if (writing() && window.innerWidth === width) return
+    width = window.innerWidth
+    appHeight = window.innerHeight
+    if (!isIOS || !isInstalled()) return
     const top = parseFloat(getComputedStyle(root).getPropertyValue('--inset-top')) || 0
-    const { width, height } = window.screen
-    const full = window.innerHeight > window.innerWidth ? Math.max(width, height) : Math.min(width, height)
+    const { width: a, height: b, orientation } = window.screen
+    const portrait = orientation ? orientation.type.startsWith('portrait') : window.innerHeight > window.innerWidth
+    const full = portrait ? Math.max(a, b) : Math.min(a, b)
     const gap = full - window.innerHeight
-    // Auf dem iPhone füllt die App immer den Bildschirm. Auf dem iPad kann sie ein kleineres Fenster sein.
-    const fits = gap >= 0 && gap <= (/iPhone/.test(navigator.userAgent) ? 100 : top + 1)
-    missing = fits ? gap : 0
-    if (fits) root.style.setProperty('--app-height', `${full}px`)
-    else root.style.removeProperty('--app-height')
+    // Auf dem iPhone füllt die App immer den Bildschirm, auch wenn nach dem Tippen noch die kleinere
+    // Höhe gemeldet wird. Auf dem iPad kann sie ein kleineres Fenster sein.
+    const fits = gap >= 0 && (/iPhone/.test(navigator.userAgent) || gap <= top + 1)
+    if (fits) {
+      appHeight = full
+      root.style.setProperty('--app-height', `${full}px`)
+    } else root.style.removeProperty('--app-height')
     // Diese Funktion gibt es in Safari erst seit Version 26, genau wie den Weichzeichner.
     root.style.setProperty('--status-blur', top && CSS.supports('animation-timeline: scroll()') ? '22px' : '0px')
   }
   update()
   for (const event of ['resize', 'orientationchange', 'pageshow']) addEventListener(event, update)
-}
-
-/** Misst die Bildschirmtastatur, damit Textfelder darüber bleiben. */
-function trackKeyboard() {
-  const vv = window.visualViewport
-  if (!vv) return
-  const root = document.documentElement
-  let open = false
-  const update = () => {
-    const hidden = Math.round(window.innerHeight - vv.height * vv.scale)
-    const next = hidden > 120 && vv.scale < 1.05
-    root.style.setProperty('--keyboard', next ? `${hidden + missing}px` : '0px')
-    root.toggleAttribute('data-keyboard', next)
-    // Das iPhone schiebt sonst die ganze App nach oben.
-    if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0)
-    if (next && !open) requestAnimationFrame(() => document.activeElement?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
-    open = next
-  }
-  vv.addEventListener('resize', update)
-  vv.addEventListener('scroll', update)
 }
 
 /**
@@ -95,7 +83,7 @@ async function watchForUpdates() {
 
 export function setUpPlatform() {
   fillScreen()
-  trackKeyboard()
+  trackKeyboard(() => appHeight)
   if (import.meta.env.MODE !== 'preview') handleBackButton()
   handleEscape()
   // Ohne diesen Lauscher reagiert :active auf dem iPhone nicht.

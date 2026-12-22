@@ -96,6 +96,44 @@ const tests = {
       await page.context().close()
     }
   },
+  async 'Tastatur verdeckt das Textfeld nicht'(open) {
+    const phone = { width: 440, height: 956, window: 894, top: 62, bottom: 34 }
+    const top = 551 // Oberkante der Tastatur samt Leiste auf dem iPhone 16 Pro Max
+    // iOS 26 verkleinert mit der Tastatur mal beide Höhen, mal nur die sichtbare. „stumm“ meldet gar nichts.
+    for (const mode of ['beide', 'sichtbar', 'stumm']) {
+      const { page, shot, settle } = await open({ homescreen: phone })
+      await page.setViewportSize({ width: 440, height: 956 })
+      await page.evaluate(({ mode, top }) => {
+        const real = { window: 894, visual: 894 }
+        Object.defineProperty(window, 'innerHeight', { get: () => real.window })
+        Object.defineProperty(visualViewport, 'height', { get: () => real.visual })
+        const tell = () => { dispatchEvent(new Event('resize')); visualViewport.dispatchEvent(new Event('resize')) }
+        tell()
+        addEventListener('focusin', (e) => {
+          if (mode === 'stumm' || !e.target.matches('textarea')) return
+          setTimeout(() => { real.visual = top; if (mode === 'beide') real.window = top; tell() }, 250)
+        })
+        // Nach dem Schließen bleibt `innerHeight` manchmal zu klein.
+        addEventListener('focusout', () => setTimeout(() => { real.visual = 894; tell() }, 250))
+      }, { mode, top })
+      await page.getByRole('radio', { name: 'Okay' }).click(); await settle()
+      await page.getByRole('button', { name: 'Magst du mehr dazu sagen?' }).click(); await settle()
+      const note = page.getByLabel('Notiz')
+      await note.scrollIntoViewIfNeeded(); await settle()
+      await note.tap(); await page.waitForTimeout(1600)
+      const rect = () => note.evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom } })
+      const seen = await rect()
+      await shot(`40-tastatur-${mode}`)
+      assert.ok(seen.top >= 169 && seen.bottom <= top, `${mode}: Feld liegt bei ${seen.top} bis ${seen.bottom}, sichtbar ist 169 bis ${top}`)
+      // Wächst der Text, bleibt die letzte Zeile zu sehen.
+      await note.pressSequentially(Array.from({ length: 24 }, (_, i) => `Zeile ${i}`).join('\n')); await settle()
+      assert.ok((await rect()).bottom <= top, `${mode}: Die letzte Zeile liegt bei ${(await rect()).bottom}`)
+      await note.evaluate((e) => e.blur()); await settle()
+      const after = await page.evaluate(() => ({ height: document.body.offsetHeight, open: document.documentElement.hasAttribute('data-keyboard') }))
+      assert.deepEqual(after, { height: 956, open: false }, `${mode}: nach dem Schließen`)
+      await page.context().close()
+    }
+  },
   async 'Stimmung antippen bleibt nach Neustart'(open) {
     const { page, shot, settle } = await open()
     await shot('01-heute-leer')

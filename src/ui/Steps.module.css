@@ -1,7 +1,7 @@
 .steps { flex: 1; display: flex; flex-direction: column; min-height: 100%; }
 .progress { display: flex; gap: 6px; margin-bottom: var(--space-6); }
 .progress i { flex: 1; height: 4px; border-radius: var(--radius-full); background: var(--color-fill-strong); overflow: hidden; }
-.progress i::after { content: ''; display: block; height: 100%; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.35s ease; }
+.progress i::after { content: ''; display: block; height: 100%; background: var(--accent-fill); transform: scaleX(0); transform-origin: left; transition: transform 0.35s ease; }
 .progress i[data-done]::after { transform: none; }
 .stage { flex: 1; position: relative; }
 .step { display: flex; flex-direction: column; gap: var(--space-5); }

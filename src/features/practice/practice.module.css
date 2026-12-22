@@ -1,5 +1,7 @@
 .player { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: var(--space-5); text-align: center; }
 .middle { flex: 1; width: 100%; display: grid; place-content: center; justify-items: center; gap: var(--space-6); }
+/* Die Kugel schwebt unter der Blüte */
+.breathing { padding-top: 10vh; }
 /* Text steht unter dem Motiv, nicht darauf */
 .low { align-content: end; text-shadow: 0 1px 14px rgb(8 40 42 / 0.85); }
 .low.tight { gap: var(--space-2); }
@@ -34,7 +36,7 @@
 .dots { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-5) 0; }
 .dots button { width: 60px; height: 60px; border-radius: 50%; background: var(--glass); box-shadow: var(--edge); color: var(--color-on-accent); display: grid; place-items: center; transition: transform 0.25s cubic-bezier(0.3, 1.500, 0.500, 1); }
 .dots button:active { transform: scale(0.9); }
-.dots button[aria-pressed='true'] { background: var(--color-accent); box-shadow: var(--glow); }
+.dots button[aria-pressed='true'] { background: var(--accent-fill); box-shadow: var(--glow); }
 
 .others { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
 .others button { min-height: 76px; display: grid; align-content: center; justify-items: center; gap: 6px; border-radius: var(--radius-m); background: var(--glass); box-shadow: var(--edge); font-size: var(--text-s); font-weight: var(--weight-medium); transition: transform 0.18s ease; }
@@ -53,6 +55,7 @@
 @media (max-height: 700px) {
   .player { gap: var(--space-3); }
   .middle { gap: var(--space-4); }
+  .breathing { padding-top: 4vh; }
   .circle { width: min(56vw, 27vh); }
   .big { width: 70px; height: 70px; }
   .others button { min-height: 64px; }

@@ -53,7 +53,7 @@ function Timer() {
           </div>
           <div className={s.setup}>
             <Field label="Minuten">
-              <Segmented label="Minuten" options={MINUTES} value={minutes} onChange={setMinutes} />
+              <Segmented warm label="Minuten" options={MINUTES} value={minutes} onChange={setMinutes} />
             </Field>
             <Field label="Worauf magst du achten?">
               <ChipRow<Anchor> label="Worauf magst du achten?" options={ANCHORS} value={anchor} onChange={setAnchor} />

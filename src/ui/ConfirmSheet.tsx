@@ -1,3 +1,4 @@
+import { Icon } from '../design/icons'
 import { closeModal, type ModalItem, type ModalRoute } from '../nav/nav'
 import { Button } from './controls'
 import { Sheet } from './Sheet'
@@ -9,6 +10,7 @@ export function ConfirmSheet({ item, route }: { item: ModalItem; route: Extract<
   return (
     <Sheet item={item} size="auto" title={route.title} end={<span />}>
       <div className={s.confirm}>
+        {route.danger && <i><Icon name="trash" /></i>}
         {route.text && <p>{route.text}</p>}
         <Button
           wide

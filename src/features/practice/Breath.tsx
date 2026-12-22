@@ -52,7 +52,7 @@ export function BreathPlayer({ pattern, autoStart = false, children }: { pattern
   return (
     <>
       <div className={s.player}>
-        <div className={s.middle}>
+        <div className={`${s.middle} ${s.breathing}`}>
           <div className={s.circle}>
             <motion.div className={s.ripples} style={{ scale }} />
             <motion.div className={s.orb} style={{ scale, opacity, backgroundImage: orb && `url(${orb})` }} />

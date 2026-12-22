@@ -4,8 +4,9 @@
 .stat span { font-size: var(--text-xs); color: var(--color-text-2); }
 
 .chart { display: grid; gap: var(--space-3); }
-.readout { min-height: 3em; }
-.readout strong { display: block; font-family: var(--font-display); font-size: var(--text-l); font-weight: var(--weight-bold); }
+.readout { position: relative; min-height: 3em; padding-right: 60px; }
+.readout i { position: absolute; top: 0; right: 0; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--color-fill); box-shadow: var(--edge); }
+.readout strong { display: block; font-family: var(--font-display); font-size: 1.35rem; letter-spacing: -0.02em; font-weight: var(--weight-bold); }
 .readout span { font-size: var(--text-s); color: var(--color-text-2); }
 .plot { display: block; width: 100%; height: 170px; touch-action: pan-y; outline-offset: 4px; }
 .grid { stroke: var(--color-line); stroke-width: 1; }
@@ -20,7 +21,8 @@
 .calendar button { position: relative; width: 100%; max-width: 48px; aspect-ratio: 1; display: grid; place-items: center; color: var(--color-text); font-size: var(--text-s); transition: transform 0.16s ease; }
 .calendar button:active { transform: scale(0.9); }
 .calendar button:disabled { color: var(--color-text-3); opacity: 0.5; }
-.calendar button span { width: 86%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--cell, transparent); color: var(--cell-on, inherit); }
+.calendar button span { width: 88%; aspect-ratio: 1; display: grid; place-content: center; justify-items: center; line-height: 1.1; border-radius: 50%; background: var(--cell, transparent); color: var(--cell-on, inherit); }
+.calendar button:has(svg) span { font-size: 0.72rem; font-weight: var(--weight-bold); }
 .calendar button[aria-current] span { outline: 2px solid var(--color-text); outline-offset: 1px; }
 .calendar button[data-text]::after { content: ''; position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--color-text-2); }
 

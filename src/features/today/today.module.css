@@ -20,17 +20,22 @@
 .helps button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: var(--space-3); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .helps button > span { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--color-fill); box-shadow: var(--edge); color: var(--color-on-accent); transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .helps button:active > span { transform: scale(0.88); }
-.helps button[aria-pressed='true'] > span { background: var(--color-accent); box-shadow: var(--glow); }
+.helps button[aria-pressed='true'] > span { background: var(--accent-fill); box-shadow: var(--glow); }
 
-.closing { width: 100%; display: grid; gap: var(--space-2); padding: var(--space-6) var(--space-5); border-radius: var(--radius-l); background: var(--glass); box-shadow: var(--edge); transition: transform 0.2s ease; }
+.now { display: grid; gap: var(--space-3); }
+
+.closing { width: 100%; padding: var(--space-5); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-4); border-radius: var(--radius-l); background: var(--glass); box-shadow: var(--edge); transition: transform 0.2s ease; }
 .closing:active { transform: scale(0.985); }
-.closing[data-evening] { background: var(--glass-strong); }
-.closing strong { font-family: var(--font-display); font-size: var(--text-xl); line-height: var(--leading-tight); font-weight: var(--weight-display); }
-.closing span { color: var(--color-text-2); }
+.closing > span { display: grid; gap: var(--space-1); }
+.closing > i { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-fill); box-shadow: var(--edge); }
+/* Abends ist das die eine Sache, um die es geht */
+.closing[data-evening] > i { background: var(--accent-fill); color: var(--color-on-accent); box-shadow: var(--glow); }
+.closing strong { font-family: var(--font-display); font-size: 1.35rem; letter-spacing: -0.02em; line-height: var(--leading-tight); font-weight: var(--weight-display); }
+.closing small { font-size: var(--text-s); color: var(--color-text-2); }
 .closing p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 
 .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
-.quick button { min-height: 92px; padding: var(--space-3); display: flex; flex-direction: column; justify-content: space-between; border-radius: var(--radius-m); background: var(--glass); box-shadow: var(--edge); font-size: var(--text-s); font-weight: var(--weight-medium); transition: transform 0.18s ease; }
+.quick button { min-height: 84px; padding: var(--space-3); display: flex; flex-direction: column; justify-content: space-between; border-radius: var(--radius-m); background: var(--glass); box-shadow: var(--edge); font-size: var(--text-s); font-weight: var(--weight-medium); transition: transform 0.18s ease; }
 .quick button:active { transform: scale(0.96); }
 
 .form { display: grid; gap: var(--space-6); }

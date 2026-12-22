@@ -19,6 +19,10 @@
   from { transform: scale(1.02); }
   to { transform: scale(1.09) translate(1%, -1.2%); }
 }
+/* Kleine iPhones: Motiv höher, damit die Überschrift freier steht */
+@media (max-height: 700px) {
+  .scene > div { top: -36px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .scene img { animation: none; }
 }

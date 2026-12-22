@@ -61,6 +61,7 @@
 
 /* Rückfrage */
 .confirm { display: grid; gap: var(--space-3); padding-bottom: var(--space-2); }
+.confirm i { justify-self: center; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--color-fill); box-shadow: var(--edge); color: var(--color-danger); }
 .confirm p { color: var(--color-text-2); text-align: center; margin-bottom: var(--space-3); }
 
 .blocked { position: absolute; inset: 0; display: grid; place-content: center; gap: var(--space-3); padding: var(--space-6); text-align: center; background: var(--backdrop); }

@@ -23,6 +23,7 @@ const FALLBACKS = {
   silence: ['breath'],
   grounding: ['discover'],
   done: ['mood'],
+  helps: ['profile'],
   sleep: ['breath'],
   history: ['profile'],
   day: ['journal'],

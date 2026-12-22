@@ -5,6 +5,7 @@ import type { Day, DayKey } from '../data/types'
 export const MIN_DAYS = 3
 export const MIN_DIFFERENCE = 0.5
 export const GOOD_SLEEP_HOURS = 7
+const MAX_WORSE = 2
 
 export interface Pattern {
   id: string
@@ -29,7 +30,7 @@ function compare(id: string, phrase: string, days: Day[], has: (d: Day) => boole
   const direction = a > b ? 'better' : 'worse'
   return {
     id,
-    text: `${phrase} war deine Stimmung im Schnitt ${direction === 'better' ? 'besser' : 'schlechter'}.`,
+    text: `${phrase} war deine Stimmung im Schnitt ${direction === 'better' ? 'besser' : 'gedrückter'}.`,
     direction,
     withDays: yes.length,
     withAverage: a,
@@ -39,6 +40,7 @@ function compare(id: string, phrase: string, days: Day[], has: (d: Day) => boole
 }
 
 /**
+ * Nennt zuerst, was guttut. Belastendes bleibt knapp, damit der Verlauf nicht zum Grübeln einlädt.
  * Vergleicht die Stimmung an Tagen mit und ohne einen Einfluss.
  * Tage, an denen gar kein Einfluss gewählt wurde, bleiben außen vor: Dort ist unbekannt, was los war.
  */
@@ -51,12 +53,13 @@ export function findPatterns(days: Day[], practiceDays: ReadonlySet<DayKey> = ne
     compare('practice', 'An Tagen mit einer Übung', days, (d) => practiceDays.has(d.date)),
   ].filter((p): p is Pattern => p !== null)
   const size = (p: Pattern) => Math.abs(p.withAverage - p.withoutAverage)
-  return found.sort((a, b) => size(b) - size(a))
+  const sorted = found.sort((a, b) => size(b) - size(a))
+  return [...sorted.filter((p) => p.direction === 'better'), ...sorted.filter((p) => p.direction === 'worse').slice(0, MAX_WORSE)]
 }
 
 export interface Summary {
-  moodAverage: number | null
   moodDays: number
+  goodDays: number
   closedDays: number
   sleepAverage: number | null
 }
@@ -64,8 +67,8 @@ export function summarize(days: Day[]): Summary {
   const moods = days.flatMap((d) => (d.mood ? [d.mood] : []))
   const sleep = days.flatMap((d) => (d.sleepHours !== null ? [d.sleepHours] : []))
   return {
-    moodAverage: moods.length ? average(moods) : null,
     moodDays: moods.length,
+    goodDays: moods.filter((m) => m >= 4).length,
     closedDays: days.filter((d) => d.closedAt !== null).length,
     sleepAverage: sleep.length ? average(sleep) : null,
   }

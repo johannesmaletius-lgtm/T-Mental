@@ -21,7 +21,7 @@ const STORIES = [
 export async function setUpPreview() {
   const db = new Database({ indexedDB: new IDBFactory(), IDBKeyRange })
   setDatabase(db)
-  setSettings({ onboarded: location.hash !== '#start' })
+  setSettings({ onboarded: location.hash !== '#start', helps: ['Kurz rausgehen', 'Musik hören', 'Jemandem schreiben', 'Oma anrufen'] })
 
   const today = dayKey()
   const days: Day[] = []
@@ -38,6 +38,8 @@ export async function setUpPreview() {
     days.push({
       ...emptyDay(date),
       mood,
+      moods: i === 1 ? [{ at: fromKey(date).setHours(9, 12), level: 2 }, { at: fromKey(date).setHours(14, 40), level: 3 }, { at: fromKey(date).setHours(20, 5), level: mood }] : [],
+      did: i === 1 ? ['Musik hören'] : [],
       energy: Math.max(1, Math.min(5, mood + (i % 2) - 1)) as Level,
       feelings: mood >= 4 ? ['calm', 'grateful'] : mood === 3 ? ['calm'] : ['exhausted', 'restless'],
       influences: [sport ? 'sport' : work ? 'work' : 'friends', ...(i % 5 === 0 ? ['outside'] : [])],
@@ -49,7 +51,7 @@ export async function setUpPreview() {
       closedAt: wrote ? fromKey(date).getTime() : null,
       updatedAt: fromKey(date).getTime(),
     })
-    if (i % 4 === 0) sessions.push({ id: `s${i}`, kind: 'breath', ref: 'calm', date, startedAt: fromKey(date).getTime(), seconds: 120 })
+    if (i % 4 === 0) sessions.push({ id: `s${i}`, kind: 'breath', ref: 'calm', date, startedAt: fromKey(date).getTime(), seconds: 120, effect: i === 8 || i === 12 ? 'lighter' : null })
   }
   const at = (n: number, hour: number) => {
     const d = fromKey(addDays(today, -n))

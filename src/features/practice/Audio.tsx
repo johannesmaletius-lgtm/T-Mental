@@ -22,13 +22,13 @@ function Player({ session }: { session: GuidedSession }) {
     loadVoices()
     return () => player.stop()
   }, [player])
-  useSessionLog('audio', session.id, seconds)
+  const effect = useSessionLog('audio', session.id, seconds)
   useWakeLock(playing)
   useStopwatch(playing, (t) => {
     seconds.current = t
   })
 
-  if (status === 'done') return <Finished text={session.place === 'sleep' ? 'Schlaf gut.' : undefined} />
+  if (status === 'done') return session.place === 'sleep' ? <Finished text="Schlaf gut." /> : <Finished effect={effect} />
   return (
     <div className={s.player}>
       <div className={`${s.middle} ${s.low}`}>

@@ -1,7 +1,7 @@
 import { CONFIDENCE } from '../../content/entries'
 import { otherPrompt } from '../../content/prompts'
 import { useEntries } from '../../data/hooks'
-import type { Entry, FreeEntry, GratitudeEntry, LearningEntry, ParkedEntry, ThoughtEntry } from '../../data/types'
+import type { Entry, FreeEntry, GratitudeEntry, LearningEntry, ParkedEntry, ParkedWhen, ThoughtEntry } from '../../data/types'
 import { knownTopics } from '../../lib/feed'
 import { Field, IconButton, Segmented, Suggestions, TextArea, TextField } from '../../ui/controls'
 import { Steps, type Step } from '../../ui/Steps'
@@ -134,8 +134,22 @@ function ThoughtFields({ value, change }: FormProps<ThoughtEntry>) {
   )
 }
 
+const WHENS: { value: ParkedWhen; label: string }[] = [
+  { value: 'morning', label: 'Morgens' },
+  { value: 'noon', label: 'Mittags' },
+  { value: 'evening', label: 'Abends' },
+]
+
+/** Ein fester Zeitpunkt macht das Loslassen leichter als ein vages „später“. */
 function ParkedFields({ value, change }: FormProps<ParkedEntry>) {
-  return <TextArea label="Gedanke" hideLabel bare rows={6} value={value.text} onChange={(text) => change({ text })} placeholder="Schreib es auf. Morgen früh liegt es hier wieder bereit." />
+  return (
+    <>
+      <TextArea label="Gedanke" hideLabel bare rows={5} value={value.text} onChange={(text) => change({ text })} placeholder="Schreib es auf. Bis morgen liegt es hier gut." />
+      <Field label="Wann schaust du wieder hin?">
+        <Segmented label="Wann schaust du wieder hin?" options={WHENS} value={value.when} onChange={(when) => change({ when })} />
+      </Field>
+    </>
+  )
 }
 
 /** Das passende Formular zu jeder Art von Eintrag */

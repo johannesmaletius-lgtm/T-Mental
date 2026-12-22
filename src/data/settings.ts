@@ -8,6 +8,8 @@ export interface Settings {
   /** Sprechtempo der geführten Audios */
   speechRate: number
   lastBackupAt: number | null
+  /** Die eigene Liste „Was mir guttut“ */
+  helps: string[]
 }
 export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
@@ -15,6 +17,18 @@ export const DEFAULT_SETTINGS: Settings = {
   chimes: true,
   speechRate: 0.9,
   lastBackupAt: null,
+  helps: [],
+}
+
+/** Ohne Leeres und ohne Doppeltes, auch bei anderer Groß- und Kleinschreibung */
+export function mergeHelps(items: string[]): string[] {
+  const byText = new Map<string, string>()
+  for (const item of items) {
+    const text = item.trim().slice(0, 60)
+    const key = text.toLocaleLowerCase('de-DE')
+    if (text && !byText.has(key)) byText.set(key, text)
+  }
+  return [...byText.values()]
 }
 
 const KEY = 't-mental:settings'
@@ -29,6 +43,7 @@ export function cleanSettings(raw: unknown): Settings {
     chimes: typeof r.chimes === 'boolean' ? r.chimes : d.chimes,
     speechRate: typeof r.speechRate === 'number' && r.speechRate >= 0.5 && r.speechRate <= 1.5 ? r.speechRate : d.speechRate,
     lastBackupAt: typeof r.lastBackupAt === 'number' ? r.lastBackupAt : d.lastBackupAt,
+    helps: Array.isArray(r.helps) ? mergeHelps(r.helps.filter((h) => typeof h === 'string')) : d.helps,
   }
 }
 
@@ -52,6 +67,9 @@ export function setSettings(patch: Partial<Settings>) {
     // Ohne Speicher gelten die Einstellungen bis zum Schließen.
   }
 }
+
+export const addHelp = (text: string) => setSettings({ helps: mergeHelps([...getSettings().helps, text]) })
+export const removeHelp = (text: string) => setSettings({ helps: getSettings().helps.filter((h) => h !== text) })
 
 export function resetSettings() {
   store.set({ ...DEFAULT_SETTINGS })

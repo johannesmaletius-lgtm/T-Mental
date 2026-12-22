@@ -10,6 +10,7 @@ import { openModal, toast } from '../../nav/nav'
 import { Button, IconButton } from '../../ui/controls'
 import { useToday } from '../../ui/hooks'
 import { Card, Group, Row, Section } from '../../ui/list'
+import { MoodTrace } from '../../ui/MoodTrace'
 import { Screen } from '../../ui/Screen'
 import { FeedRow } from '../journal/FeedRow'
 import { formatHours } from '../today/SleepSheet'
@@ -28,7 +29,7 @@ export function DayScreen({ date }: { date: DayKey }) {
     if (removed) toast('Tag gelöscht', { label: 'Rückgängig', run: () => void restoreDay(removed) })
   }
   const details = day && [day.energy && `Energie: ${ENERGY_LABELS[day.energy - 1]}`, [...day.feelings, ...day.influences].map(labelOf).join(', ')].filter(Boolean).join('. ')
-  const texts = day && ([['Mein Tag', day.story], ['Gut war', day.good], ['Mitgenommen', day.tomorrow], ['Notiz', day.note]] as const).filter(([, t]) => t.trim())
+  const texts = day && ([['Mein Tag', day.story], ['Gut war', day.good], ['Mitgenommen', day.tomorrow], ['Notiz', day.note], ['Gutgetan', day.did.join(', ')]] as const).filter(([, t]) => t.trim())
 
   return (
     <Screen scene="day" hero="m" title={title} subtitle={long === title ? undefined : long} actions={day && day.updatedAt > 0 && <IconButton icon="trash" label="Tag löschen" onClick={() => void remove()} />}>
@@ -48,6 +49,12 @@ export function DayScreen({ date }: { date: DayKey }) {
               onClick={() => openModal({ name: 'sleepLog', date })}
             />
           </Group>
+
+          {day.moods.length > 1 && (
+            <Section title="Im Lauf des Tages">
+              <Card><MoodTrace moods={day.moods} /></Card>
+            </Section>
+          )}
 
           {texts.length > 0 && (
             <Card className={s.texts}>

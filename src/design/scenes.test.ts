@@ -14,6 +14,6 @@ test('jeder bestellte Hintergrund ist in der App bekannt und hat bis dahin ein E
   const order = readFileSync('design/AUFTRAG-CHATGPT.md', 'utf8')
   const part = order.slice(order.indexOf('## A.'), order.indexOf('## B.'))
   const names = [...part.matchAll(/^\| `([\w-]+)` \|/gm)].map((m) => m[1])
-  expect(names).toHaveLength(21)
+  expect(names).toHaveLength(22)
   for (const name of names) expect(sceneArt(name as Parameters<typeof sceneArt>[0]).back, name).toBeTruthy()
 })

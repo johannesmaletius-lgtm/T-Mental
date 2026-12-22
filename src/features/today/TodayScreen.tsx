@@ -2,20 +2,24 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ENTRY_KINDS } from '../../content/entries'
 import { exerciseInfo } from '../../content/exercises'
 import { labelOf } from '../../content/feelings'
-import { saveDay } from '../../data/days'
+import { helpsFor } from '../../content/helps'
+import { logMood, saveDay } from '../../data/days'
 import { emptyDay } from '../../data/defaults'
-import { useDays, useEntries } from '../../data/hooks'
+import { useDays, useEntries, useSessions } from '../../data/hooks'
 import { useSettings } from '../../data/settings'
 import type { Day, EntryKind } from '../../data/types'
 import { Icon } from '../../design/icons'
 import { motionTokens } from '../../design/motion'
-import { addDays, formatLongDay } from '../../lib/dates'
+import { addDays, formatLongDay, formatTime } from '../../lib/dates'
+import { experience } from '../../lib/effects'
 import { openLearnings } from '../../lib/feed'
+import { ASK_AGAIN_MS, isDue } from '../../lib/moods'
 import { recommend } from '../../lib/recommend'
 import { openModal, push } from '../../nav/nav'
-import { IconButton, MoodPicker } from '../../ui/controls'
-import { useToday } from '../../ui/hooks'
+import { Button, IconButton, MoodPicker, tick } from '../../ui/controls'
+import { useNow, useToday } from '../../ui/hooks'
 import { Card, Group, Pill, Row, Section } from '../../ui/list'
+import { MoodTrace } from '../../ui/MoodTrace'
 import { Screen } from '../../ui/Screen'
 import s from './today.module.css'
 import { WeekStrip } from './WeekStrip'
@@ -34,15 +38,25 @@ function greeting(hour: number) {
   return 'Guten Abend'
 }
 
-function MoodCard({ day }: { day: Day }) {
+/** Ab hier zeigt „Heute“ weniger Aufgaben und mehr Hilfe. */
+const isHeavy = (day: Day) => day.mood !== null && day.mood <= 2
+
+function MoodCard({ day, now }: { day: Day; now: number }) {
+  const last = day.moods.at(-1)
+  const again = last !== undefined && now - last.at >= ASK_AGAIN_MS
   const details = [...day.feelings, ...day.influences].map(labelOf)
   return (
     <Card className={s.mood}>
-      <h2>Wie geht’s dir heute?</h2>
-      <MoodPicker value={day.mood} onChange={(mood) => void saveDay(day.date, { mood })} />
+      <div>
+        <h2>{again ? 'Und wie geht’s dir jetzt?' : 'Wie geht’s dir heute?'}</h2>
+        {again && <p>Zuletzt um {formatTime(last.at)} Uhr. Tipp einfach noch einmal.</p>}
+      </div>
+      <MoodPicker value={day.mood} onChange={(mood) => void logMood(day.date, mood)} />
       <AnimatePresence initial={false}>
         {day.mood && (
           <motion.div className={s.more} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={motionTokens.soft}>
+            {isHeavy(day) && <p className={s.gentle}>Solche Tage gibt es. Du musst jetzt nichts schaffen.</p>}
+            {day.moods.length > 1 && <div className={s.trace}><MoodTrace moods={day.moods} /></div>}
             <button type="button" className={s.details} onClick={() => openModal({ name: 'checkin', date: day.date })}>
               <span>{details.length ? details.join(', ') : 'Magst du mehr dazu sagen?'}</span>
               <Icon name="forward" size={18} />
@@ -51,6 +65,44 @@ function MoodCard({ day }: { day: Day }) {
         )}
       </AnimatePresence>
     </Card>
+  )
+}
+
+/** An schweren Tagen: ein paar kleine Dinge von der eigenen Liste */
+function HelpsCard({ day }: { day: Day }) {
+  const { helps } = useSettings()
+  const edit = () => openModal({ name: 'helps' })
+  if (!helps.length) {
+    return (
+      <Group>
+        <Row icon="sprout" title="Was hilft dir, wenn es schwer ist?" detail="Leg dir eine kleine Liste an" onClick={edit} />
+      </Group>
+    )
+  }
+  const shown = [...new Set([...helpsFor(day.date, helps), ...day.did])]
+  return (
+    <Section title="Was dir guttut" action={<Button variant="plain" onClick={edit}>Ändern</Button>}>
+      <Card className={s.helps}>
+        <p>Eins davon reicht.</p>
+        {shown.map((text) => {
+          const done = day.did.includes(text)
+          return (
+            <button
+              key={text}
+              type="button"
+              aria-pressed={done}
+              onClick={() => {
+                tick()
+                void saveDay(day.date, { did: done ? day.did.filter((d) => d !== text) : [...day.did, text] })
+              }}
+            >
+              <span>{done && <Icon name="check" size={18} />}</span>
+              {text}
+            </button>
+          )
+        })}
+      </Card>
+    </Section>
   )
 }
 
@@ -69,13 +121,15 @@ export function TodayScreen() {
   const { name } = useSettings()
   const days = useDays()
   const entries = useEntries()
-  const hour = new Date().getHours()
+  const sessions = useSessions()
+  const now = useNow()
+  const hour = new Date(now).getHours()
   const day = days?.find((d) => d.date === today) ?? emptyDay(today)
   const yesterday = addDays(today, -1)
   const planned = days?.find((d) => d.date === yesterday)?.tomorrow.trim()
-  const parked = entries?.filter((e) => e.kind === 'parked' && e.date === yesterday) ?? []
+  const parked = entries?.filter((e) => e.kind === 'parked' && e.date === yesterday && isDue(e.when, hour)) ?? []
   const open = openLearnings(entries ?? []).slice(0, 2)
-  const tip = recommend(day, hour)
+  const tip = recommend(day, hour, experience(sessions ?? []))
   const exercise = exerciseInfo(tip.exercise)
 
   return (
@@ -88,9 +142,10 @@ export function TodayScreen() {
       subtitle={formatLongDay(today)}
       actions={<IconButton icon="settings" label="Einstellungen" onClick={() => push({ name: 'settings' })} />}
     >
-      {days && entries && (
+      {days && entries && sessions && (
         <>
-          <MoodCard day={day} />
+          <MoodCard day={day} now={now} />
+          {isHeavy(day) && <HelpsCard day={day} />}
           <ClosingCard day={day} hour={hour} />
           <WeekStrip today={today} days={days} />
 

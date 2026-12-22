@@ -34,6 +34,14 @@ const steps = (n) => async (page) => {
     await page.locator('[data-modal]').getByRole('button', { name: /Weiter|Überspringen|abschließen/ }).last().click()
   }
 }
+const senses = async (page) => {
+  await practice(/^5-4-3-2-1/)(page)
+  for (let i = 0; i < 5; i++) {
+    await page.waitForTimeout(700)
+    await page.locator('[data-modal]').getByRole('button', { name: /Überspringen|Fertig/ }).last().click()
+  }
+  await page.waitForTimeout(700)
+}
 const scroll = (by) => (page) => page.locator('main').last().evaluate((m, y) => m.parentElement.scrollTo(0, y), by)
 
 const SCREENS = {
@@ -66,6 +74,12 @@ const SCREENS = {
   '26-verlauf-unten': { go: async (p) => { await at.tab(p, 'Verlauf'); await p.waitForTimeout(400); await p.getByRole('heading', { name: 'Was auffällt' }).scrollIntoViewIfNeeded() } },
   '27-tag': { go: async (p) => { await at.tab(p, 'Verlauf'); await p.waitForTimeout(400); await p.getByRole('button', { name: /21\. Dezember/ }).last().click() } },
   '28-einstellungen': { go: (p) => at.tap(p, 'Einstellungen') },
+  '31-was-mir-guttut': { go: async (p) => { await at.tab(p, 'Üben'); await at.tap(p, /^Was mir guttut/) } },
+  '32-schwerer-tag': { go: async (p) => { await p.getByRole('radio', { name: 'Naja', exact: true }).click(); await p.waitForTimeout(600); await scroll(300)(p) } },
+  '33-nach-der-uebung': { go: senses },
+  '34-wenn-es-schwerer-wird': { go: async (p) => { await senses(p); await p.getByRole('radio', { name: 'Schwerer' }).click() } },
+  '35-gedanken-parken': { go: async (p) => { await practice(/^Schlaf/)(p); await p.waitForTimeout(700); await at.tap(p, /^Gedanken parken/) } },
+  '36-gut-zu-wissen': { go: async (p) => { await at.tap(p, 'Einstellungen'); await p.waitForTimeout(600); await at.tap(p, /^Gut zu wissen/) } },
   '29-loeschen': { go: async (p) => { await at.tap(p, 'Einstellungen'); await p.waitForTimeout(600); await at.tap(p, 'Alles löschen') } },
 }
 

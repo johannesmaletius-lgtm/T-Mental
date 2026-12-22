@@ -4,6 +4,7 @@ Ein ruhiger Ort für den eigenen Tag: Stimmung antippen, den Tag zusammenfassen,
 
 - Was die App kann und wie sie aufgebaut ist: [design/APP-PLAN.md](design/APP-PLAN.md)
 - Was an Design noch fehlt: [design/AUFTRAG-CHATGPT.md](design/AUFTRAG-CHATGPT.md)
+- Was andere Apps gut machen, Kritik und was daraus wurde: [docs/RECHERCHE.md](docs/RECHERCHE.md)
 
 ## Entwickeln
 

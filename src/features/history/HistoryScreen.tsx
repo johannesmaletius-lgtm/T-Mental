@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
-import { moodLabel } from '../../content/feelings'
+import { HELP_FOR } from '../../content/helps'
 import { useDays, useEntries, useSessions } from '../../data/hooks'
+import { addHelp, useSettings } from '../../data/settings'
 import { dayTexts } from '../../lib/feed'
 import { findPatterns, MIN_DAYS, summarize, type Pattern } from '../../lib/insights'
 import { moodSeries, rangeStart, type Range } from '../../lib/series'
-import { Segmented } from '../../ui/controls'
+import { toast } from '../../nav/nav'
+import { Button, Segmented } from '../../ui/controls'
 import { useToday } from '../../ui/hooks'
 import { Card, Section } from '../../ui/list'
 import { Screen } from '../../ui/Screen'
@@ -20,6 +22,8 @@ const RANGES: { value: Range; label: string }[] = [
 const number = (v: number) => v.toLocaleString('de-DE', { maximumFractionDigits: 1 })
 
 function PatternCard({ pattern }: { pattern: Pattern }) {
+  const { helps } = useSettings()
+  const help = pattern.direction === 'better' ? HELP_FOR[pattern.id] : undefined
   const rows = [
     { label: 'Mit', value: pattern.withAverage, days: pattern.withDays, soft: false },
     { label: 'Ohne', value: pattern.withoutAverage, days: pattern.withoutDays, soft: true },
@@ -36,6 +40,18 @@ function PatternCard({ pattern }: { pattern: Pattern }) {
           </div>
         ))}
       </dl>
+      {help && !helps.includes(help) && (
+        <Button
+          variant="secondary"
+          icon="sprout"
+          onClick={() => {
+            addHelp(help)
+            toast('Steht auf „Was mir guttut“')
+          }}
+        >
+          Auf meine Liste
+        </Button>
+      )}
     </Card>
   )
 }
@@ -69,8 +85,8 @@ export function HistoryScreen() {
           </Card>
           <div className={s.stats}>
             <div className={s.stat}>
-              <strong>{view.summary.moodAverage === null ? '–' : moodLabel(view.summary.moodAverage)}</strong>
-              <span>im Schnitt</span>
+              <strong>{view.summary.goodDays || view.summary.moodDays}</strong>
+              <span>{view.summary.goodDays ? (view.summary.goodDays === 1 ? 'guter Tag' : 'gute Tage') : 'Mal hingespürt'}</span>
             </div>
             <div className={s.stat}>
               <strong>{view.summary.closedDays}</strong>
@@ -88,7 +104,7 @@ export function HistoryScreen() {
                 {view.patterns.map((p) => (
                   <PatternCard key={p.id} pattern={p} />
                 ))}
-                <p className={s.fine}>Das sind Zusammenhänge, keine Ursachen. Stimmung von 1 bis 5.</p>
+                <p className={s.fine}>Das sind Zusammenhänge, keine Ursachen, und kein Urteil über dich. Stimmung von 1 bis 5.</p>
               </>
             ) : (
               <Card>

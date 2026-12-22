@@ -20,11 +20,11 @@ function Exercise() {
   const [found, setFound] = useState<number[]>(SENSES.map(() => 0))
   const [done, setDone] = useState(false)
   const seconds = useRef(0)
-  useSessionLog('grounding', '54321', seconds)
+  const effect = useSessionLog('grounding', '54321', seconds)
   useStopwatch(!done, (t) => {
     seconds.current = t
   })
-  if (done) return <Finished text="Du bist hier. Genau jetzt." />
+  if (done) return <Finished text="Du bist hier. Genau jetzt." effect={effect} instead={{ icon: 'headphones', title: 'Nur hören', detail: 'Ohne Atemübung, mit offenen Augen', route: { name: 'audio', id: 'hear' } }} />
   return (
     <Steps
       finish="Fertig"

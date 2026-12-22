@@ -1,0 +1,3 @@
+.parts { display: grid; gap: var(--space-5); }
+.parts h3 { font-size: var(--text-m); margin-bottom: var(--space-1); }
+.parts p { color: var(--color-text-2); }

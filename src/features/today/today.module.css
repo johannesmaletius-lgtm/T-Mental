@@ -10,6 +10,18 @@
 .details { width: 100%; min-height: var(--tap); padding-top: var(--space-3); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); border-top: 1px solid var(--color-line); font-size: var(--text-s); }
 .details span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
+
+.mood h2 + p { margin-top: var(--space-1); font-size: var(--text-s); color: var(--color-text-2); }
+.gentle { padding-bottom: var(--space-4); }
+.trace { padding-bottom: var(--space-4); }
+
+.helps { display: grid; gap: var(--space-1); }
+.helps p { font-size: var(--text-s); color: var(--color-text-2); }
+.helps button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: var(--space-3); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.helps button > span { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--color-fill); box-shadow: var(--edge); color: var(--color-on-accent); transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.helps button:active > span { transform: scale(0.88); }
+.helps button[aria-pressed='true'] > span { background: var(--color-accent); box-shadow: var(--glow); }
+
 .closing { width: 100%; display: grid; gap: var(--space-2); padding: var(--space-6) var(--space-5); border-radius: var(--radius-l); background: var(--glass); box-shadow: var(--edge); transition: transform 0.2s ease; }
 .closing:active { transform: scale(0.985); }
 .closing[data-evening] { background: var(--glass-strong); }

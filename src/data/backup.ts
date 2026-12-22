@@ -2,10 +2,10 @@ import { ENERGY_LABELS, labelOf, moodLabel } from '../content/feelings'
 import { formatLongDay, formatTime } from '../lib/dates'
 import { dayTexts, isEmptyEntry } from '../lib/feed'
 import { db } from './db'
-import { ENTRY_DEFAULTS, emptyDay } from './defaults'
+import { ENTRY_DEFAULTS, emptyDay, fullDay, fullEntry } from './defaults'
 import { clearPending } from './pending'
-import { cleanSettings, getSettings, resetSettings, setSettings, type Settings } from './settings'
-import type { Day, Entry, EntryKind, Session, SessionKind } from './types'
+import { cleanSettings, getSettings, mergeHelps, resetSettings, setSettings, type Settings } from './settings'
+import type { Day, Effect, Entry, EntryKind, ParkedWhen, Session, SessionKind } from './types'
 
 export interface Backup {
   app: 't-mental'
@@ -19,7 +19,7 @@ export interface Backup {
 
 export async function exportBackup(): Promise<Backup> {
   const [days, entries, sessions] = await Promise.all([db.days.toArray(), db.entries.toArray(), db.sessions.toArray()])
-  return { app: 't-mental', version: 1, exportedAt: Date.now(), days, entries, sessions, settings: getSettings() }
+  return { app: 't-mental', version: 1, exportedAt: Date.now(), days: days.map(fullDay), entries: entries.map(fullEntry), sessions, settings: getSettings() }
 }
 
 // ── Prüfen ──────────────────────────────────────────────────────────────────
@@ -36,6 +36,9 @@ const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0
 
 const KINDS = Object.keys(ENTRY_DEFAULTS) as EntryKind[]
 const SESSION_KINDS: SessionKind[] = ['breath', 'meditation', 'audio', 'grounding', 'sound']
+const EFFECTS: Effect[] = ['lighter', 'same', 'heavier']
+const WHENS: ParkedWhen[] = ['morning', 'noon', 'evening']
+const isMoment = (v: unknown) => isObject(v) && isNumber(v.at) && v.level !== null && isScale(v.level, 5)
 
 /** Übernimmt nur bekannte Felder. Fehlende kommen aus den Vorgaben, damit alte Sicherungen lesbar bleiben. */
 function pick<T extends object>(defaults: T, raw: Raw): T {
@@ -50,6 +53,9 @@ function parseDay(raw: unknown): Day | null {
     [d.note, d.story, d.good, d.tomorrow].every((v) => typeof v === 'string') &&
     isStrings(d.feelings) &&
     isStrings(d.influences) &&
+    isStrings(d.did) &&
+    Array.isArray(d.moods) &&
+    d.moods.every(isMoment) &&
     (d.sleepHours === null || (isNumber(d.sleepHours) && d.sleepHours >= 0 && d.sleepHours <= 24)) &&
     (d.closedAt === null || isNumber(d.closedAt)) &&
     isNumber(d.updatedAt)
@@ -65,6 +71,7 @@ function parseEntry(raw: unknown): Entry | null {
   if (!textsOk) return null
   if (e.kind === 'gratitude' && !isStrings(e.items)) return null
   if (e.kind === 'learning' && !isScale(e.confidence, 3)) return null
+  if (e.kind === 'parked' && !WHENS.includes(e.when)) return null
   if (e.kind === 'thought' && (!isNumber(e.beliefBefore) || !(e.beliefAfter === null || isNumber(e.beliefAfter)))) return null
   return e
 }
@@ -72,7 +79,9 @@ function parseEntry(raw: unknown): Entry | null {
 function parseSession(raw: unknown): Session | null {
   if (!isObject(raw) || !isId(raw.id) || !isKey(raw.date) || !SESSION_KINDS.includes(raw.kind as SessionKind)) return null
   if (typeof raw.ref !== 'string' || !isNumber(raw.startedAt) || !isNumber(raw.seconds)) return null
-  return { id: raw.id, kind: raw.kind as SessionKind, ref: raw.ref, date: raw.date, startedAt: raw.startedAt, seconds: raw.seconds }
+  const effect = raw.effect ?? null
+  if (effect !== null && !EFFECTS.includes(effect as Effect)) return null
+  return { id: raw.id, kind: raw.kind as SessionKind, ref: raw.ref, date: raw.date, startedAt: raw.startedAt, seconds: raw.seconds, effect: effect as Effect | null }
 }
 
 function parseList<T>(raw: unknown, parse: (v: unknown) => T | null): T[] {
@@ -118,6 +127,7 @@ export async function importBackup(json: string): Promise<{ days: number; entrie
     return { days: days.length, entries: entries.length }
   }).then((counts) => {
     if (!getSettings().name && backup.settings.name) setSettings({ name: backup.settings.name })
+    setSettings({ helps: mergeHelps([...getSettings().helps, ...backup.settings.helps]) })
     return counts
   })
 }
@@ -159,6 +169,8 @@ function dayLines(d: Day): string[] {
   if (d.mood) lines.push(`Stimmung: ${moodLabel(d.mood)}${d.energy ? `, Energie: ${ENERGY_LABELS[d.energy - 1]}` : ''}`)
   if (d.feelings.length) lines.push(`Gefühle: ${d.feelings.map(labelOf).join(', ')}`)
   if (d.influences.length) lines.push(`Einflüsse: ${d.influences.map(labelOf).join(', ')}`)
+  if (d.moods.length > 1) lines.push(`Im Lauf des Tages: ${d.moods.map((m) => `${formatTime(m.at)} ${moodLabel(m.level)}`).join(', ')}`)
+  if (d.did.length) lines.push(`Gutgetan: ${d.did.join(', ')}`)
   if (d.sleepHours !== null) lines.push(`Schlaf: ${String(d.sleepHours).replace('.', ',')} Stunden`)
   const texts: [string, string][] = [['Notiz', d.note], ['Mein Tag', d.story], ['Gut war', d.good], ['Für morgen', d.tomorrow]]
   for (const [label, text] of texts) if (text.trim()) lines.push(`${label}: ${text.trim()}`)

@@ -3,7 +3,7 @@ import { backupName, saveFile } from '../../data/files'
 import { setSettings, useSettings } from '../../data/settings'
 import { dayKey, formatDay } from '../../lib/dates'
 import { stopSound } from '../../audio/soundscape'
-import { confirm, resetNav, toast } from '../../nav/nav'
+import { confirm, openModal, resetNav, toast } from '../../nav/nav'
 import { Field, Segmented, TextField, Toggle } from '../../ui/controls'
 import { Group, Row, Section } from '../../ui/list'
 import { Screen } from '../../ui/Screen'
@@ -47,6 +47,10 @@ export function SettingsScreen() {
           <Segmented label="Sprechtempo" options={[{ value: 0.8, label: 'Langsam' }, { value: 0.9, label: 'Ruhig' }, { value: 1, label: 'Normal' }]} value={settings.speechRate} onChange={(speechRate) => setSettings({ speechRate })} />
         </Field>
       </Section>
+
+      <Group>
+        <Row icon="text" title="Gut zu wissen" detail="Was die App kann, was nicht und wie sie arbeitet" onClick={() => openModal({ name: 'about' })} />
+      </Group>
 
       <Section title="Deine Daten">
         <Group>

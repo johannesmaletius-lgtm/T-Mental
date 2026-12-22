@@ -1,5 +1,5 @@
 import { FEELINGS, INFLUENCES } from '../../content/feelings'
-import { getDay, saveDay } from '../../data/days'
+import { getDay, logMood, saveDay } from '../../data/days'
 import { useDay, useOnce } from '../../data/hooks'
 import type { Day, DayKey } from '../../data/types'
 import { dayKey, formatDay } from '../../lib/dates'
@@ -28,7 +28,7 @@ export function CheckinSheet({ item, date }: { item: ModalItem; date: DayKey }) 
             <h3>{date === dayKey() ? 'Wie fühlst du dich gerade?' : 'Wie ging es dir?'}</h3>
             <p>Alles darf da sein.</p>
           </div>
-          <MoodPicker value={day.mood} onChange={(mood) => void saveDay(date, { mood })} />
+          <MoodPicker value={day.mood} onChange={(mood) => void (date === dayKey() ? logMood(date, mood) : saveDay(date, { mood }))} />
           <Field label="Energie">
             <Scale label="Energie" value={day.energy} onChange={(energy) => void saveDay(date, { energy })} />
           </Field>

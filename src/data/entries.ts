@@ -1,7 +1,7 @@
 import { dayKey } from '../lib/dates'
 import { isEmptyEntry } from '../lib/feed'
 import { db } from './db'
-import { emptyEntry } from './defaults'
+import { emptyEntry, fullEntry } from './defaults'
 import type { DayKey, Entry, EntryKind, EntryOf } from './types'
 
 export const newId = () =>
@@ -18,7 +18,10 @@ export async function putEntry(entry: Entry): Promise<void> {
   if (isEmptyEntry(entry)) await db.entries.delete(entry.id)
   else await db.entries.put({ ...entry, updatedAt: Date.now() })
 }
-export const getEntry = (id: string) => db.entries.get(id)
+export async function getEntry(id: string): Promise<Entry | undefined> {
+  const entry = await db.entries.get(id)
+  return entry && fullEntry(entry)
+}
 
 export async function removeEntry(id: string): Promise<Entry | undefined> {
   const entry = await db.entries.get(id)

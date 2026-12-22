@@ -39,6 +39,8 @@ export function exerciseInfo(ref: ExerciseRef): ExerciseInfo {
       return { title: 'Gedanken-Check', hint: 'Einen schweren Gedanken in Ruhe prüfen', icon: 'thought', image: art('card-thought'), open: () => openModal({ name: 'compose', kind: 'thought' }) }
     case 'gratitude':
       return { title: 'Dankbarkeit', hint: 'Drei Dinge, die heute gut waren', icon: 'heart', image: art('card-gratitude'), open: () => openModal({ name: 'compose', kind: 'gratitude' }) }
+    case 'helps':
+      return { title: 'Was mir guttut', hint: 'Deine Liste für schwere Tage', icon: 'sprout', image: art('card-helps'), open: () => openModal({ name: 'helps' }) }
     case 'sleep':
       return { title: 'Schlaf', hint: 'Klänge, Körperreise und Gedanken parken', icon: 'moon', image: art('card-sleep'), open: () => push({ name: 'sleep' }) }
   }

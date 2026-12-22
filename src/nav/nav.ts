@@ -23,6 +23,8 @@ export type ModalRoute =
   | { name: 'audio'; id: string }
   | { name: 'meditation' }
   | { name: 'grounding' }
+  | { name: 'helps' }
+  | { name: 'about' }
   | { name: 'confirm'; title: string; text?: string; action: string; danger?: boolean; resolve: (ok: boolean) => void }
 
 export interface StackItem {

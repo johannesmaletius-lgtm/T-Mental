@@ -17,6 +17,14 @@ describe('findPatterns', () => {
     })
     expect(found.find((p) => p.id === 'work')?.direction).toBe('worse')
   })
+  it('nennt zuerst, was guttut, und höchstens zwei Belastungen', () => {
+    const good = days(1, [4, 4, 4], ['sport'])
+    const bad = days(10, [1, 1, 1], ['work', 'money', 'screen'])
+    const found = findPatterns([...good, ...bad])
+    expect(found[0]).toMatchObject({ id: 'sport', direction: 'better' })
+    expect(found.filter((p) => p.direction === 'worse')).toHaveLength(2)
+    expect(found[1].text).toContain('gedrückter')
+  })
   it('schweigt bei zu wenigen Tagen', () => {
     expect(findPatterns([...days(1, [5, 5], ['sport']), ...days(10, [1, 1, 1], ['work'])])).toEqual([])
   })
@@ -35,11 +43,11 @@ describe('findPatterns', () => {
 
 describe('summarize', () => {
   it('kommt mit leeren Daten zurecht', () => {
-    expect(summarize([])).toEqual({ moodAverage: null, moodDays: 0, closedDays: 0, sleepAverage: null })
+    expect(summarize([])).toEqual({ moodDays: 0, goodDays: 0, closedDays: 0, sleepAverage: null })
   })
-  it('ignoriert Tage ohne Stimmung im Schnitt', () => {
+  it('zählt Tage ohne Stimmung nicht mit', () => {
     expect(summarize([day('2026-12-01', { mood: 4, sleepHours: 7 }), day('2026-12-02', { closedAt: 1 })])).toEqual({
-      moodAverage: 4, moodDays: 1, closedDays: 1, sleepAverage: 7,
+      moodDays: 1, goodDays: 1, closedDays: 1, sleepAverage: 7,
     })
   })
 })

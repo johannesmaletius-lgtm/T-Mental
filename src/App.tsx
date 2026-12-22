@@ -12,8 +12,10 @@ import { AudioSheet } from './features/practice/Audio'
 import { BreathSheet } from './features/practice/Breath'
 import { CalmSheet } from './features/practice/Calm'
 import { GroundingSheet } from './features/practice/Grounding'
+import { HelpsSheet } from './features/practice/Helps'
 import { MeditationSheet } from './features/practice/Meditation'
 import { PracticeScreen } from './features/practice/PracticeScreen'
+import { AboutSheet } from './features/settings/About'
 import { SettingsScreen } from './features/settings/SettingsScreen'
 import { SleepScreen } from './features/sleep/SleepScreen'
 import { CheckinSheet } from './features/today/CheckinSheet'
@@ -69,6 +71,10 @@ function renderModal(item: ModalItem) {
       return <MeditationSheet item={item} />
     case 'grounding':
       return <GroundingSheet item={item} />
+    case 'helps':
+      return <HelpsSheet item={item} />
+    case 'about':
+      return <AboutSheet item={item} />
     case 'confirm':
       return <ConfirmSheet item={item} route={route} />
   }

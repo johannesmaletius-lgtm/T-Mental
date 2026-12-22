@@ -17,6 +17,21 @@ export function useToday(): string {
   return today
 }
 
+/** Die Uhrzeit, auf die Minute genau. Beim Zurückkommen in die App stimmt sie sofort. */
+export function useNow(): number {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const check = () => setNow(Date.now())
+    const id = setInterval(check, 60_000)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [])
+  return now
+}
+
 /**
  * Hält einen Text oder ein Formular und speichert von selbst: kurz nach dem Tippen,
  * beim Schließen der Ansicht und sobald die App in den Hintergrund geht.

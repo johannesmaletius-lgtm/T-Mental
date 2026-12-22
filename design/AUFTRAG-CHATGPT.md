@@ -5,6 +5,9 @@ Dein Stil sitzt. Jetzt fehlen saubere Einzelbilder ohne Schrift und die Bildschi
 
 **Reihenfolge:** A, B, C, D, E. A ist am wichtigsten, weil die App diese Bilder direkt zeigt.
 
+> **Neu seit der Recherche** (falls du schon angefangen hast, fehlt nur noch das): Hintergrund `helps`, Kartenmotive `card-hear` und `card-helps`,
+> Symbol `sprout`, Entwürfe 44 bis 48. In `design/stand/` haben sich 16, 17, 18, 20, 26, 27 und 28 leicht verändert, neu sind 31 bis 36. Warum, steht in [docs/RECHERCHE.md](../docs/RECHERCHE.md).
+
 ## Regeln für alles
 
 - Stil wie `design/concepts/11` bis `16`: Petrol und Salbei, warmes Gegenlicht, klares Glas, Seide, Magnolien, Wasser. Fotorealistisches 3D, ruhig, viel Tiefe.
@@ -13,7 +16,7 @@ Dein Stil sitzt. Jetzt fehlen saubere Einzelbilder ohne Schrift und die Bildschi
 - Leiste unten: **Heute, Tagebuch, Üben, Verlauf** und daneben **Ruhe**. Nicht mehr „Atemraum, Entdecken, Profil“.
 - Keine Menschen, keine Gesichter, keine medizinischen Motive, keine Notrufnummern.
 
-## A. Hintergründe (21 Bilder, Pflicht)
+## A. Hintergründe (22 Bilder, Pflicht)
 
 **Ablage:** `design/art/<name>.webp`. **Format:** Hochformat 1024 × 1536, WebP, höchstens 350 KB.
 
@@ -52,6 +55,7 @@ Bitte bei jedem Bild beachten:
 | `sleep` | Schlaf | Nacht: Mond hinter Dunst, geschlossene Magnolie, tiefes Petrol, kaum warmes Licht |
 | `history` | Verlauf | Seidenband zieht als sanfte Welle über Wasser, darin hellere und dunklere Glasperlen |
 | `day` | Ein einzelner Tag | Eine Glasperle auf einem Blatt, darin spiegelt sich ein ganzer Himmel |
+| `helps` | „Was mir guttut“ | Offene Glasschale, darin kleine warme Dinge aus Glas: Tasse, Blatt, Muschel, ein Lichtpunkt. Freundlich, ganz leicht |
 | `welcome` | Erste Seite | Weite Szene: Glastür oder Torbogen aus Seide öffnet sich zu einem stillen See im Morgenlicht |
 | `private` | „Bleibt alles bei dir“ | Geschlossene Glaskapsel, innen leuchtet geschützt eine Blüte |
 
@@ -70,7 +74,7 @@ Bitte bei jedem Bild beachten:
 
 Gibt es zu einem Bild eine `-front`-Ebene, darf das Motiv im Hintergrund darunter nicht doppelt auftauchen.
 
-## C. Kleine Motive für Karten (19 Bilder)
+## C. Kleine Motive für Karten (21 Bilder)
 
 **Ablage:** `design/art/<name>.webp`. **Format:** Querformat 1536 × 1024, höchstens 150 KB. Ohne Schrift.
 Das Motiv sitzt mittig und füllt höchstens 60 % der Höhe, oben und unten wird beschnitten. Der linke Rand ist ruhiges, dunkles Petrol, dort steht Text.
@@ -86,6 +90,7 @@ Das Motiv sitzt mittig und füllt höchstens 60 % der Höhe, oben und unten wird
 | `card-arrive` | Kurz ankommen | Glastropfen kurz vor der Wasseroberfläche |
 | `card-focus` | Vor dem Lernen | Glaslinse bündelt einen Lichtstrahl |
 | `card-kind` | Freundlich zu dir | Zwei Blütenblätter umschließen ein warmes Licht |
+| `card-hear` | Nur hören | Muschel aus Glas, feine Ringe gehen von ihr aus |
 | `card-letgo` | Den Tag loslassen | Blatt treibt den Fluss hinunter |
 | `card-bodyscan` | Körperreise | Seidenband liegt in ruhigen Wellen |
 | `card-thought` | Gedanken-Check | Gestapelte Glassteine |
@@ -94,6 +99,7 @@ Das Motiv sitzt mittig und füllt höchstens 60 % der Höhe, oben und unten wird
 | `card-silence` | Stille | Klangschale aus Glas |
 | `card-sleep` | Schlaf | Blätter mit Tropfen, nächtlich |
 | `card-park` | Gedanken parken | Kleines Glasboot |
+| `card-helps` | Was mir guttut | Junger Keimling unter einer kleinen Glasglocke |
 
 **Schlafklänge** (füllt die ganze Kachel, Text steht links unten, siehe `design/stand/22`):
 
@@ -104,14 +110,14 @@ Das Motiv sitzt mittig und füllt höchstens 60 % der Höhe, oben und unten wird
 | `sound-wind` | Wind | Gräser biegen sich im Dunst |
 | `sound-brown` | Tiefes Rauschen | Wasserfall weit weg im Nebel |
 
-## D. Symbole (18 SVG)
+## D. Symbole (19 SVG)
 
 **Ablage:** `design/brand/icons/<name>.svg`, genau wie deine 25: 24 × 24, Strich 1,75, runde Enden, `currentColor`.
 Claude hat diese Symbole behelfsweise gezeichnet, bitte in deinem Stil neu:
 
-`history` (Kurve), `rest` (Ruhe, der runde Knopf neben der Leiste, kein Gesicht), `low` (Gesicht zwischen `sad` und `neutral`), `plus`, `close`, `search`, `trash`, `edit`, `shuffle`, `moon`, `learn`, `heart`, `thought`, `headphones`, `timer`, `hand`, `share`, `import`
+`history` (Kurve), `rest` (Ruhe, der runde Knopf neben der Leiste, kein Gesicht), `low` (Gesicht zwischen `sad` und `neutral`), `plus`, `close`, `search`, `trash`, `edit`, `shuffle`, `moon`, `learn`, `heart`, `sprout` (Keimling mit zwei Blättern), `thought`, `headphones`, `timer`, `hand`, `share`, `import`
 
-## E. Entwürfe für Bildschirme, die noch fehlen (27 Bilder)
+## E. Entwürfe für Bildschirme, die noch fehlen (32 Bilder)
 
 **Ablage:** `design/concepts/<nummer>-<name>.webp`. **Format:** Hochformat 852 × 1846, wie bisher.
 Hier gehören Schrift und Knöpfe hinein. Inhalte und Texte bitte aus dem passenden Bild in `design/stand/` übernehmen und schöner anordnen. Nichts dazuerfinden, nichts weglassen.
@@ -145,6 +151,11 @@ Hier gehören Schrift und Knöpfe hinein. Inhalte und Texte bitte aus dem passen
 | 41 | `41-tag` | Ein vergangener Tag | 27 |
 | 42 | `42-einstellungen` | Name, Ton, Daten | 28 |
 | 43 | `43-loeschen` | Rückfrage „Alles löschen?“ | 29 |
+| 44 | `44-was-mir-guttut` | Eigene Liste aus antippbaren Glas-Chips, Feld für Eigenes | 31 |
+| 45 | `45-schwerer-tag` | Heute an einem schweren Tag: freundlicher Satz, kleine Dinge zum Abhaken | 32 |
+| 46 | `46-nach-der-uebung` | „Wie ist es jetzt?“ Leichter, Gleich, Schwerer. Dazu die Variante „Schwerer“ mit zwei Alternativen | 33, 34 |
+| 47 | `47-gedanken-parken` | Gedanke ablegen, Zeitpunkt wählen | 35 |
+| 48 | `48-gut-zu-wissen` | Ruhige Textseite, sechs kurze Absätze | 36 |
 
 Auf jedem Entwurf achten auf: Tippflächen mindestens 44 px, weiße Schrift nie auf hellen Blüten, Stimmung nie nur über Farbe zeigen, kein nachgemachter Statusbalken.
 

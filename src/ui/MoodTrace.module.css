@@ -1,0 +1,5 @@
+.trace { display: flex; gap: var(--space-5); overflow-x: auto; scrollbar-width: none; touch-action: pan-x; list-style: none; margin: 0; padding: 0; }
+.trace::-webkit-scrollbar { display: none; }
+.trace li { position: relative; flex: none; display: grid; justify-items: center; gap: 4px; }
+.trace li + li::before { content: ''; position: absolute; top: 14px; right: calc(50% + 22px); width: var(--space-4); height: 1px; background: var(--color-text-3); }
+.trace small { font-size: var(--text-xs); color: var(--color-text-2); font-variant-numeric: tabular-nums; }

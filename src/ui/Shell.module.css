@@ -1,4 +1,4 @@
-.shell { position: absolute; inset: 0; background: #000; overflow: hidden; }
+.shell { position: absolute; inset: 0; background: var(--color-behind); overflow: hidden; }
 .app { position: absolute; inset: 0; max-width: var(--content); margin: 0 auto; background: var(--color-bg); overflow: hidden; transform-origin: 50% 0; will-change: transform; }
 .tab { position: absolute; inset: 0; }
 .tab[inert] { visibility: hidden; }
@@ -18,8 +18,8 @@
 .tabs, .calm {
   height: var(--tabbar);
   background: var(--color-bar);
-  backdrop-filter: var(--blur-bar);
   -webkit-backdrop-filter: var(--blur-bar);
+  backdrop-filter: var(--blur-bar);
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-float);
 }
@@ -43,8 +43,8 @@
   padding-left: var(--space-4);
   min-height: 48px;
   background: var(--color-bar);
-  backdrop-filter: var(--blur-bar);
   -webkit-backdrop-filter: var(--blur-bar);
+  backdrop-filter: var(--blur-bar);
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-float);
   font-size: var(--text-s);

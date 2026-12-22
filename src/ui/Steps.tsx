@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motionTokens } from '../design/motion'
 import { Button } from './controls'
+import { SheetFooter } from './Sheet'
 import s from './Steps.module.css'
 
 export interface Step {
@@ -39,7 +40,7 @@ export function Steps({ steps, finish, onFinish }: { steps: Step[]; finish: stri
             key={step.id}
             className={s.step}
             custom={direction}
-            variants={{ in: (d: number) => ({ x: d * 60, opacity: 0 }), at: { x: 0, opacity: 1 }, out: (d: number) => ({ x: d * -60, opacity: 0 }) }}
+            variants={{ in: (d: number) => ({ x: d * 60, opacity: 0 }), at: { x: 0, opacity: 1 }, out: (d: number) => ({ x: d * -60, opacity: 0, transition: motionTokens.fade }) }}
             initial="in"
             animate="at"
             exit="out"
@@ -51,12 +52,14 @@ export function Steps({ steps, finish, onFinish }: { steps: Step[]; finish: stri
           </motion.section>
         </AnimatePresence>
       </div>
-      <div className={s.foot}>
-        {index > 0 && <Button variant="secondary" onClick={() => setPosition([index - 1, -1])}>Zurück</Button>}
-        <Button variant={step.filled || last ? 'primary' : 'secondary'} onClick={() => (last ? onFinish() : setPosition([index + 1, 1]))}>
-          {last ? finish : step.filled ? 'Weiter' : 'Überspringen'}
-        </Button>
-      </div>
+      <SheetFooter>
+        <div className={s.foot}>
+          {index > 0 && <Button variant="secondary" onClick={() => setPosition([index - 1, -1])}>Zurück</Button>}
+          <Button variant={step.filled || last ? 'primary' : 'secondary'} onClick={() => (last ? onFinish() : setPosition([index + 1, 1]))}>
+            {last ? finish : step.filled ? 'Weiter' : 'Überspringen'}
+          </Button>
+        </div>
+      </SheetFooter>
     </div>
   )
 }

@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { exerciseInfo } from '../../content/exercises'
 import { getDay, saveDay } from '../../data/days'
-import { draftEntry, putEntry } from '../../data/entries'
+import { draftEntry } from '../../data/entries'
 import { useDay, useEntriesOn, useOnce } from '../../data/hooks'
 import type { Day, DayKey, LearningEntry } from '../../data/types'
 import { motionTokens } from '../../design/motion'
@@ -40,8 +40,8 @@ function Flow({ start, learned, onClose }: { start: Day; learned: LearningEntry 
   const day = useDay(date) ?? start
   const [finished, setFinished] = useState(false)
   const isToday = date === dayKey()
-  const texts = useAutosave({ story: start.story, good: start.good, tomorrow: start.tomorrow }, (v) => saveDay(date, v))
-  const learning = useAutosave<LearningEntry>(learned ?? draftEntry('learning', {}, date), putEntry)
+  const texts = useAutosave({ story: start.story, good: start.good, tomorrow: start.tomorrow }, (patch) => ({ type: 'day', date, patch }))
+  const learning = useAutosave<LearningEntry>(learned ?? draftEntry('learning', {}, date), (entry) => ({ type: 'entry', entry }))
   const { story, good, tomorrow } = texts.value
 
   async function finish() {

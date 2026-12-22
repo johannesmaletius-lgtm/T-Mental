@@ -1,7 +1,7 @@
 import type { NoiseKind } from '../audio/noise'
 
 export const SOUNDS: { id: NoiseKind; name: string; hint: string }[] = [
-  { id: 'rain', name: 'Regen', hint: 'Gleichmäßig, ganz nah' },
+  { id: 'rain', name: 'Regen', hint: 'Ganz nah' },
   { id: 'sea', name: 'Meer', hint: 'Langsame Wellen' },
   { id: 'wind', name: 'Wind', hint: 'Weit und weich' },
   { id: 'brown', name: 'Tiefes Rauschen', hint: 'Deckt Geräusche ab' },

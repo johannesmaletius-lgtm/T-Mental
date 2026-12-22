@@ -1,0 +1,343 @@
+// Spielt die wichtigsten Wege im Browser durch, mit iPhone-Maßen und echten Wischgesten.
+//   npm run build && npm run e2e            Bilder landen in test-results/
+import { spawn } from 'node:child_process'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import assert from 'node:assert/strict'
+const { chromium, devices } = createRequire(import.meta.url)('playwright')
+
+const PORT = 4179
+const URL = `http://localhost:${PORT}/`
+const OUT = 'test-results'
+mkdirSync(OUT, { recursive: true })
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true })
+const stop = () => { try { process.kill(-server.pid) } catch {} }
+process.on('exit', stop)
+for (let i = 0; i < 50; i++) {
+  try { await fetch(URL); break } catch { await new Promise((r) => setTimeout(r, 200)) }
+}
+
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] })
+const only = process.argv[2]
+
+/** Jeder Weg bekommt ein eigenes Gerät. `run` sammelt Fehler und das Fenster dazu. */
+const opener = (run) => async function open({ at = '2026-12-22T18:30:00', dark = false, onboard = true, device = 'iPhone 13', ua } = {}) {
+  const { defaultBrowserType: _, ...phone } = devices[device]
+  const context = await browser.newContext({ ...phone, ...(ua === undefined ? { userAgent: undefined } : { userAgent: ua }), deviceScaleFactor: 1, locale: 'de-DE', timezoneId: 'Europe/Berlin', colorScheme: dark ? 'dark' : 'light', acceptDownloads: true })
+  const page = await context.newPage()
+  const { problems } = run
+  Object.assign(run, { context, page })
+  page.setDefaultTimeout(8000)
+  page.on('pageerror', (e) => problems.push(`Fehler: ${e.message}`))
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(`Konsole: ${m.text()}`))
+  page.on('request', (r) => { if (!r.url().startsWith(URL) && !/^(blob|data):/.test(r.url())) problems.push(`Anfrage nach außen: ${r.url()}`) })
+  await page.clock.install({ time: new Date(at) })
+  await page.clock.resume()
+  await page.goto(URL)
+  if (onboard) {
+    for (const label of ['Weiter', 'Weiter']) { await page.getByRole('button', { name: label, exact: true }).click(); await page.waitForTimeout(450) }
+    await page.getByLabel('Dein Name').fill('Jo')
+    await page.getByRole('button', { name: 'Los geht’s' }).click()
+    await page.getByRole('heading', { name: 'Wie geht’s dir heute?' }).waitFor()
+  }
+  const cdp = await context.newCDPSession(page)
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  const swipe = async (from, to, { steps = 12, pause = 12, release = true } = {}) => {
+    await touch('touchStart', ...from)
+    for (let i = 1; i <= steps; i++) {
+      await touch('touchMove', from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps)
+      await page.waitForTimeout(pause)
+    }
+    if (release) await touch('touchEnd')
+  }
+  const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` })
+  const tab = (name) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click()
+  const settle = () => page.waitForTimeout(700)
+  return { context, page, swipe, touch, shot, tab, settle }
+}
+
+const tests = {
+  async 'Erster Start'(open) {
+    const { page, shot } = await open({ onboard: false })
+    await shot('00-start')
+    await page.getByText('Ein ruhiger Ort für deinen Tag').waitFor()
+  },
+  async 'Auf dem iPhone kommt zuerst der Homescreen-Hinweis'(open) {
+    const { page, shot } = await open({ onboard: false, ua: devices['iPhone 13'].userAgent })
+    await page.getByText('Leg die App auf deinen Homescreen').waitFor()
+    await shot('00-homescreen')
+  },
+  async 'Stimmung antippen bleibt nach Neustart'(open) {
+    const { page, shot, settle } = await open()
+    await shot('01-heute-leer')
+    await page.getByRole('radio', { name: 'Gut', exact: true }).click()
+    await settle()
+    await shot('02-heute-stimmung')
+    await page.getByText('Magst du mehr dazu sagen?').click()
+    await settle()
+    await page.getByRole('button', { name: 'Ruhig', exact: true }).click()
+    await page.getByRole('button', { name: 'Sport', exact: true }).click()
+    await page.getByLabel('Notiz').fill('Kurz gelaufen')
+    await shot('03-checkin')
+    await page.getByRole('button', { name: 'Fertig' }).click()
+    await settle()
+    await page.reload()
+    await page.getByText('Ruhig, Sport').waitFor()
+    assert.equal(await page.getByRole('radio', { name: 'Gut', exact: true }).getAttribute('aria-checked'), 'true')
+  },
+  async 'Tag abschließen, mit Gelerntem'(open) {
+    const { page, shot, tab, settle } = await open()
+    await page.getByRole('button', { name: /Wie war dein Tag/ }).click()
+    await settle()
+    await page.getByRole('dialog').getByRole('radio', { name: 'Super', exact: true }).click()
+    await shot('04-tag-stimmung')
+    await page.getByRole('button', { name: 'Weiter' }).click(); await settle()
+    await page.getByRole('textbox').fill('Spaziergang im Schnee')
+    await shot('05-tag-text')
+    await page.getByRole('button', { name: 'Weiter' }).click(); await settle()
+    await page.getByRole('button', { name: 'Überspringen' }).click(); await settle()
+    await page.getByLabel('Thema').fill('Mathe')
+    await page.getByLabel('Was hast du verstanden?').fill('Ableitungen')
+    await page.getByRole('radio', { name: 'Geht so' }).click()
+    await page.getByLabel('Was ist noch offen?').fill('Kettenregel?')
+    await shot('06-tag-gelernt')
+    await page.getByRole('button', { name: 'Weiter' }).click(); await settle()
+    await page.getByRole('textbox').fill('Früh aufstehen')
+    await page.getByRole('button', { name: 'Tag abschließen' }).click()
+    await page.getByText('Festgehalten.').waitFor(); await settle()
+    await shot('07-tag-fertig')
+    await page.getByRole('button', { name: 'Fertig', exact: true }).click(); await settle()
+    await page.getByText('Spaziergang im Schnee').waitFor()
+    await page.getByText('Kettenregel?').waitFor()
+    await shot('08-heute-abgeschlossen')
+    await tab('Tagebuch'); await settle()
+    await shot('09-tagebuch')
+    assert.equal(await page.getByRole('button', { name: /Mathe/ }).count(), 1)
+    // Am nächsten Morgen ist das Mitgenommene wieder da.
+    await page.clock.setFixedTime(new Date('2026-12-23T08:00:00'))
+    await page.reload()
+    await page.getByText('Früh aufstehen').waitFor()
+    await page.getByText('Wie hast du geschlafen?').waitFor()
+    await shot('10-heute-morgen')
+  },
+  async 'Zurückwischen, abbrechen und zu Ende führen'(open) {
+    const { page, swipe, shot, tab, settle } = await open()
+    await tab('Üben'); await settle()
+    await page.getByRole('button', { name: /^Schlaf/ }).click(); await settle()
+    await shot('11-schlaf')
+    await swipe([5, 400], [90, 402], { pause: 30 }); await settle()
+    assert.equal(await page.getByRole('heading', { name: 'Schlaf', level: 1 }).isVisible(), true, 'kurzes Ziehen federt zurück')
+    await swipe([5, 400], [200, 402], { release: false })
+    await shot('12-wischen')
+    await page.waitForTimeout(100)
+    await swipe([200, 402], [340, 402]); await settle()
+    assert.equal(await page.getByRole('heading', { name: 'Schlaf', level: 1 }).count(), 0, 'weites Ziehen geht zurück')
+  },
+  async 'Senkrecht am Rand scrollen löst kein Zurück aus'(open) {
+    const { page, swipe, tab, settle } = await open()
+    await tab('Üben'); await settle()
+    await page.getByRole('button', { name: /^Schlaf/ }).click(); await settle()
+    await swipe([10, 600], [16, 250]); await settle()
+    assert.equal(await page.getByRole('heading', { name: 'Schlaf', level: 1 }).count(), 1)
+  },
+  async 'Karte wegziehen, am Kopf und im Inhalt'(open) {
+    const { page, swipe, shot, settle } = await open()
+    await page.getByRole('radio', { name: 'Okay', exact: true }).click(); await settle()
+    const sheet = page.getByRole('dialog')
+    const show = async () => { await page.getByText('Magst du mehr dazu sagen?').click(); await settle(); assert.equal(await sheet.count(), 1) }
+    await show()
+    await swipe([195, 40], [195, 110], { pause: 30 }); await settle()
+    assert.equal(await sheet.count(), 1, 'kurzes Ziehen federt zurück')
+    await swipe([195, 40], [195, 300], { release: false })
+    await shot('13-karte-ziehen')
+    await swipe([195, 300], [195, 700]); await settle()
+    assert.equal(await sheet.count(), 0, 'am Kopf wegziehen')
+    await show()
+    await swipe([195, 600], [195, 300]); await settle()
+    assert.equal(await sheet.count(), 1, 'nach oben scrollt nur')
+    const scrolled = await sheet.evaluate((el) => [...el.querySelectorAll('*')].find((n) => n.scrollTop > 0)?.scrollTop ?? 0)
+    assert.ok(scrolled > 50, 'Inhalt ist gescrollt')
+    await swipe([195, 200], [195, 700], { steps: 20 }); await settle()
+    await swipe([195, 200], [195, 700]); await settle()
+    assert.equal(await sheet.count(), 0, 'oben angekommen lässt sich der Inhalt wegziehen')
+  },
+  async 'Schließen beim Tippen verliert keinen Text'(open) {
+    const { page, tab, settle } = await open()
+    await page.getByRole('button', { name: 'Schreiben', exact: true }).click(); await settle()
+    await page.getByLabel('Text').pressSequentially('Letzter Satz')
+    await page.reload()
+    await tab('Tagebuch')
+    await page.getByText('Letzter Satz').waitFor()
+  },
+  async 'Leerer Eintrag verschwindet, Löschen lässt sich zurücknehmen'(open) {
+    const { page, shot, tab, settle } = await open()
+    await tab('Tagebuch')
+    await page.getByText('Noch ganz leer').waitFor()
+    await page.getByRole('button', { name: 'Neuer Eintrag' }).click(); await settle()
+    await shot('14-neuer-eintrag')
+    await page.getByRole('button', { name: /Dankbarkeit/ }).click(); await settle()
+    await page.getByRole('button', { name: 'Fertig' }).click(); await settle()
+    await page.getByText('Noch ganz leer').waitFor()
+    await page.getByRole('button', { name: 'Neuer Eintrag' }).click(); await settle()
+    await page.getByRole('button', { name: /Frei schreiben/ }).click(); await settle()
+    await page.getByLabel('Text').fill('Ein Gedanke')
+    await shot('15-schreiben')
+    await page.getByRole('button', { name: 'Fertig' }).click(); await settle()
+    await page.getByText('Ein Gedanke').click(); await settle()
+    await page.getByLabel('Text').fill('Ein Gedanke, ergänzt')
+    await page.getByRole('button', { name: 'Eintrag löschen' }).click()
+    await page.getByText('Noch ganz leer').waitFor(); await settle()
+    await shot('16-geloescht')
+    await page.getByRole('button', { name: 'Rückgängig' }).click()
+    await page.getByText('Ein Gedanke, ergänzt').waitFor()
+    await page.getByLabel('Tagebuch durchsuchen').fill('gibtsnicht')
+    await page.getByText('Nichts gefunden').waitFor()
+  },
+  async 'Ruhe startet sofort und merkt sich die Übung'(open) {
+    const { page, shot, tab, settle } = await open()
+    await page.getByRole('button', { name: 'Ruhe', exact: true }).click(); await settle()
+    await page.getByText('Einatmen').waitFor()
+    await page.waitForTimeout(2500)
+    await shot('17-ruhe')
+    await page.getByText('Ausatmen').waitFor()
+    await page.clock.fastForward(130_000)
+    await page.getByText('Geschafft.').waitFor(); await settle()
+    await page.getByRole('button', { name: 'Fertig', exact: true }).click(); await settle()
+    await tab('Verlauf'); await settle()
+    await page.getByRole('button', { name: /22\. Dezember/ }).last().click(); await settle()
+    await page.getByText('Ruhig werden').waitFor()
+    await shot('18-tag')
+  },
+  async 'Übungen öffnen und laufen'(open) {
+    const { page, shot, tab, settle } = await open()
+    await tab('Üben'); await settle()
+    await shot('19-ueben')
+    await page.getByRole('button', { name: /Box-Atmung/ }).click(); await settle()
+    await shot('20-box')
+    await page.getByRole('button', { name: 'Start' }).click()
+    await page.getByText('Einatmen').waitFor()
+    await page.getByRole('button', { name: 'Pause', exact: true }).click()
+    await page.getByRole('button', { name: 'Schließen' }).click(); await settle()
+    await page.getByRole('button', { name: /5-4-3-2-1/ }).click(); await settle()
+    for (let i = 1; i <= 5; i++) await page.getByRole('button', { name: `${i} von 5` }).click()
+    await shot('21-sinne')
+    await page.getByRole('button', { name: 'Weiter' }).click(); await settle()
+    await page.getByText('4 Dinge, die du spürst').waitFor()
+    await page.getByRole('button', { name: 'Schließen' }).click(); await settle()
+    await page.getByRole('button', { name: /Kurz ankommen/ }).click(); await settle()
+    await page.getByRole('button', { name: 'Start' }).click()
+    await page.getByText('Schön, dass du dir kurz Zeit nimmst.').waitFor(); await settle()
+    await shot('22-audio')
+    await page.getByRole('button', { name: 'Abschnitt weiter' }).click()
+    await page.getByText('Setz dich so hin').waitFor()
+    await page.getByRole('button', { name: 'Schließen' }).click(); await settle()
+    await page.getByRole('button', { name: /^Stille/ }).click(); await settle()
+    await shot('23-stille')
+    await page.getByRole('button', { name: 'Beginnen' }).click()
+    await page.getByRole('timer').waitFor()
+    await page.clock.fastForward(301_000)
+    await page.getByText('Geschafft.').waitFor()
+    await page.getByRole('button', { name: 'Fertig', exact: true }).click(); await settle()
+  },
+  async 'Gedanken-Check Schritt für Schritt'(open) {
+    const { page, shot, tab, settle } = await open()
+    await tab('Üben'); await settle()
+    await page.getByRole('button', { name: /Gedanken-Check/ }).click(); await settle()
+    await page.getByRole('textbox').fill('Prüfung')
+    await page.getByRole('button', { name: 'Weiter' }).click(); await settle()
+    await page.getByRole('textbox').fill('Ich schaffe das nie')
+    await shot('24-gedanke')
+  },
+  async 'Schlafklang läuft weiter und hört auf'(open) {
+    const { page, shot, tab, settle } = await open()
+    await tab('Üben'); await settle()
+    await page.getByRole('button', { name: /^Schlaf/ }).click(); await settle()
+    await page.getByRole('button', { name: /Regen/ }).click(); await settle()
+    await page.getByText('Regen, noch 30 Min.').waitFor()
+    await shot('25-klang')
+    await tab('Heute')
+    await page.getByRole('button', { name: 'Klang stoppen' }).click(); await settle()
+    assert.equal(await page.getByRole('button', { name: 'Klang stoppen' }).count(), 0)
+  },
+  async 'Sichern, alles löschen, einspielen'(open) {
+    const { page, shot, tab, settle } = await open()
+    await page.getByRole('radio', { name: 'Naja', exact: true }).click()
+    await page.getByRole('button', { name: 'Einstellungen' }).click(); await settle()
+    await shot('26-einstellungen')
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Sicherung speichern/ }).click()])
+    const file = `${OUT}/sicherung.json`
+    await download.saveAs(file)
+    assert.equal(JSON.parse(readFileSync(file, 'utf8')).days[0].mood, 2)
+    await settle()
+    await page.getByRole('button', { name: 'Alles löschen' }).click(); await settle()
+    await shot('27-loeschen')
+    await page.getByRole('button', { name: 'Abbrechen' }).click(); await settle()
+    await page.getByRole('button', { name: 'Alles löschen' }).click(); await settle()
+    await page.getByRole('dialog').getByRole('button', { name: 'Alles löschen' }).click()
+    await page.getByText('Ein ruhiger Ort für deinen Tag').waitFor()
+    writeFileSync(`${OUT}/kaputt.json`, '{"app":"t-mental","version":1,"days":[{}],"entries":[],"sessions":[]}')
+    await page.locator('input[type=file]').setInputFiles(`${OUT}/kaputt.json`)
+    await page.getByText('Die Datei ist beschädigt.').waitFor()
+    await page.locator('input[type=file]').setInputFiles(file)
+    await page.getByRole('heading', { name: 'Wie geht’s dir heute?' }).waitFor()
+    await page.waitForFunction(() => document.querySelector('[aria-label="Naja"]')?.getAttribute('aria-checked') === 'true')
+    await tab('Verlauf'); await settle()
+    await shot('28-verlauf-wenig')
+  },
+  async 'Zurück-Taste schließt erst Karte, dann Seite'(open) {
+    const { page, tab, settle } = await open()
+    await tab('Verlauf'); await settle()
+    await page.getByRole('button', { name: /^Dienstag, 22/ }).click(); await settle()
+    await page.getByRole('button', { name: /Schlaf eintragen/ }).click(); await settle()
+    await page.goBack(); await settle()
+    assert.equal(await page.getByRole('dialog').count(), 0)
+    assert.equal(await page.getByRole('heading', { name: 'Heute', level: 1 }).count(), 1)
+    await page.goBack(); await settle()
+    assert.equal(await page.getByRole('heading', { name: 'Heute', level: 1 }).count(), 0)
+    assert.equal(page.url(), URL)
+  },
+  async 'Läuft ohne Internet'(open) {
+    const { page, context } = await open()
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    await page.waitForTimeout(1500)
+    await context.setOffline(true)
+    await page.reload()
+    await page.getByRole('heading', { name: 'Wie geht’s dir heute?' }).waitFor()
+  },
+  async 'Dunkel und kleines Gerät'(open) {
+    const { page, shot, tab, settle } = await open({ dark: true, device: 'iPhone SE' })
+    await page.getByRole('radio', { name: 'Gut', exact: true }).click(); await settle()
+    await shot('29-dunkel-klein')
+    for (const t of ['Tagebuch', 'Üben', 'Verlauf', 'Heute']) {
+      await tab(t); await settle()
+      const wide = await page.evaluate(() => [...document.querySelectorAll('main')].filter((m) => m.scrollWidth > m.clientWidth + 1).length)
+      assert.equal(wide, 0, `${t} ragt seitlich heraus`)
+    }
+    await page.getByRole('button', { name: 'Ruhe', exact: true }).click(); await settle()
+    await shot('30-ruhe-klein')
+  },
+}
+
+const queue = Object.entries(tests).filter(([name]) => !only || name.toLowerCase().includes(only.toLowerCase()))
+let failed = 0
+async function worker() {
+  for (let next = queue.shift(); next; next = queue.shift()) {
+    const [name, test] = next
+    const run = { problems: [] }
+    try {
+      await test(opener(run))
+      assert.deepEqual(run.problems, [])
+      console.log(`✓ ${name}`)
+    } catch (e) {
+      const picture = `${OUT}/fehler-${++failed}.png`
+      await run.page?.screenshot({ path: picture }).catch(() => {})
+      console.log(`✗ ${name}  (${picture})\n  ${[...String(e.message).split('\n').slice(0, 6), ...run.problems].join('\n  ')}`)
+    }
+    await run.context?.close()
+  }
+}
+await Promise.all(Array.from({ length: Number(process.env.WORKERS ?? 3) }, worker))
+await browser.close()
+stop()
+console.log(failed ? `\n${failed} fehlgeschlagen` : '\nAlles in Ordnung')
+process.exit(failed ? 1 : 0)

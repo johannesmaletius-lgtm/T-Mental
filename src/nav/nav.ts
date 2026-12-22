@@ -89,6 +89,8 @@ export function switchTab(tab: Tab) {
 export function openModal(route: ModalRoute) {
   const { modals } = store.get()
   if (route.name !== 'confirm' && staying(modals).at(-1)?.route.name === route.name) return
+  // Reine Bestätigungen würden sonst Knöpfe der Karte verdecken.
+  if (!toastStore.get()?.action) hideToast()
   setModals([...modals, { key: ++counter, route, leaving: false }])
 }
 export function closeModal(key?: number) {

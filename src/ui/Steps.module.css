@@ -7,5 +7,5 @@
 .step { display: flex; flex-direction: column; gap: var(--space-5); }
 .step h3 { font-size: var(--text-xl); outline: none; }
 .step h3 + p { margin-top: calc(var(--space-3) * -1); color: var(--color-text-2); }
-.foot { position: sticky; bottom: 0; margin-top: var(--space-6); padding: var(--space-3) 0 0; display: flex; gap: var(--space-2); background: linear-gradient(transparent, var(--color-bg) 30%); }
+.foot { display: flex; gap: var(--space-2); }
 .foot > :last-child { flex: 1; }

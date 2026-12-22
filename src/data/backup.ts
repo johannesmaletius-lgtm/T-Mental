@@ -3,6 +3,7 @@ import { formatLongDay, formatTime } from '../lib/dates'
 import { dayTexts, isEmptyEntry } from '../lib/feed'
 import { db } from './db'
 import { ENTRY_DEFAULTS, emptyDay } from './defaults'
+import { clearPending } from './pending'
 import { cleanSettings, getSettings, resetSettings, setSettings, type Settings } from './settings'
 import type { Day, Entry, EntryKind, Session, SessionKind } from './types'
 
@@ -184,6 +185,7 @@ export async function eraseEverything(): Promise<void> {
   await db.transaction('rw', db.days, db.entries, db.sessions, async () => {
     await Promise.all([db.days.clear(), db.entries.clear(), db.sessions.clear()])
   })
+  clearPending()
   resetSettings()
 }
 

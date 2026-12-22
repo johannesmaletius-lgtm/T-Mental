@@ -28,31 +28,19 @@ function trackKeyboard() {
 
 /**
  * Zurück-Taste auf Android und im Browser schließt erst Karten und Seiten, bevor sie die App verlässt.
+ * Dafür liegt ein zusätzlicher Schritt im Verlauf, solange die App benutzt wird.
  * Auf dem iPhone übernimmt das die eigene Wischgeste.
  */
 function handleBackButton() {
   if (isIOS) return
-  let guarded = false
-  let ignoreNext = false
-  onNavChange(() => {
-    const deep = depth() > 0
-    if (deep && !guarded) {
-      guarded = true
-      history.pushState({ inside: true }, '')
-    } else if (!deep && guarded) {
-      guarded = false
-      ignoreNext = true
-      history.back()
-    }
-  })
+  const guard = () => {
+    if (depth() > 0 && !history.state?.inside) history.pushState({ inside: true }, '')
+  }
+  onNavChange(guard)
   addEventListener('popstate', () => {
-    if (ignoreNext) {
-      ignoreNext = false
-      return
-    }
-    // Ist danach noch etwas offen, setzt der Lauscher oben gleich die nächste Sperre.
-    guarded = false
-    goBack()
+    if (history.state?.inside) return
+    // War nichts mehr offen, hat der Schritt nur im Weg gelegen: gleich weiter zurück.
+    if (!goBack()) history.back()
   })
 }
 

@@ -1,5 +1,5 @@
 import { ENTRY_KINDS } from '../../content/entries'
-import { getEntry, putEntry, removeEntry, restoreEntry } from '../../data/entries'
+import { getEntry, removeEntry, restoreEntry } from '../../data/entries'
 import { useOnce } from '../../data/hooks'
 import type { Entry } from '../../data/types'
 import { formatDay, formatTime } from '../../lib/dates'
@@ -11,7 +11,7 @@ import { Screen } from '../../ui/Screen'
 import { EntryForm } from './EntryForm'
 
 function Editor({ entry }: { entry: Entry }) {
-  const { value, change, flush, discard } = useAutosave<Entry>(entry, putEntry)
+  const { value, change, flush, discard } = useAutosave<Entry>(entry, (e) => ({ type: 'entry', entry: e }))
 
   async function remove() {
     // Erst das zuletzt Getippte sichern, damit „Rückgängig“ alles zurückbringt.

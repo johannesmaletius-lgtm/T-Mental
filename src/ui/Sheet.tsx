@@ -1,5 +1,6 @@
 import { motion, useMotionValue, useTransform } from 'motion/react'
-import { useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
+import { createContext, use, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { motionTokens, springTo } from '../design/motion'
 import { closeModal, dropModal, reportSheet, type ModalItem } from '../nav/nav'
 import { IconButton } from './controls'
@@ -17,11 +18,20 @@ interface SheetProps {
   children: ReactNode
 }
 
+const FooterSlot = createContext<HTMLElement | null>(null)
+
+/** Bleibt am unteren Rand der Karte stehen, während der Inhalt scrollt. */
+export function SheetFooter({ children }: { children: ReactNode }) {
+  const slot = use(FooterSlot)
+  return slot && createPortal(children, slot)
+}
+
 /** Karte von unten. Lässt sich am Kopf und, wenn der Inhalt oben steht, überall nach unten ziehen. */
 export function Sheet({ item, title, size = 'large', hideTitle, start, end, children }: SheetProps) {
   const root = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
+  const [footer, setFooter] = useState<HTMLElement | null>(null)
   const y = useMotionValue(10_000)
   const height = useRef(1)
   const openness = useTransform(() => Math.max(0, Math.min(1, 1 - y.get() / height.current)))
@@ -172,8 +182,9 @@ export function Sheet({ item, title, size = 'large', hideTitle, start, end, chil
           </div>
         </div>
         <div ref={body} className={s.body}>
-          {children}
+          <FooterSlot value={footer}>{children}</FooterSlot>
         </div>
+        <div ref={setFooter} className={s.footer} />
       </motion.div>
     </div>
   )

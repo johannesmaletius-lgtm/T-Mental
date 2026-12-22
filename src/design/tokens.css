@@ -18,6 +18,8 @@
   --color-fill-strong: #dcdcdc;
   --color-bar: rgb(250 250 250 / 0.82);
   --color-scrim: rgb(0 0 0 / 0.32);
+  /* Hinter der App, sichtbar über großen Karten */
+  --color-behind: #000000;
 
   /* Schrift und Linien */
   --color-text: #161616;

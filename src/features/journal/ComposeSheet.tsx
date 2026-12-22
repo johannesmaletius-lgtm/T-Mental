@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ENTRY_KINDS } from '../../content/entries'
 import { promptFor } from '../../content/prompts'
-import { draftEntry, putEntry } from '../../data/entries'
+import { draftEntry } from '../../data/entries'
 import type { Entry, EntryKind, ThoughtEntry } from '../../data/types'
 import { dayKey } from '../../lib/dates'
 import { closeModal, replaceModal, type ModalItem } from '../../nav/nav'
@@ -14,7 +14,7 @@ import { EntryForm, ThoughtSteps } from './EntryForm'
 /** Neuer Eintrag. Gespeichert wird beim Schreiben, Leeres verschwindet von selbst. */
 export function ComposeSheet({ item, kind, prompt }: { item: ModalItem; kind: EntryKind; prompt?: string }) {
   const [draft] = useState<Entry>(() => draftEntry(kind, kind === 'free' ? { prompt: prompt ?? promptFor(dayKey()) } : {}))
-  const { value, change } = useAutosave<Entry>(draft, putEntry)
+  const { value, change } = useAutosave<Entry>(draft, (entry) => ({ type: 'entry', entry }))
   const close = () => closeModal(item.key)
   const stepwise = kind === 'thought'
   return (

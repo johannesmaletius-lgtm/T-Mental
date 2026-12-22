@@ -10,7 +10,7 @@ import { Sheet } from '../../ui/Sheet'
 import s from './today.module.css'
 
 function Note({ day }: { day: Day }) {
-  const { value, change } = useAutosave({ note: day.note }, (v) => saveDay(day.date, v))
+  const { value, change } = useAutosave({ note: day.note }, (patch) => ({ type: 'day', date: day.date, patch }))
   return <TextArea label="Notiz" value={value.note} onChange={(note) => change({ note })} placeholder="Ein Satz reicht" rows={2} />
 }
 

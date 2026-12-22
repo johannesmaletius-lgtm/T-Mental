@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { commit, stash, unstash, type Pending } from '../data/pending'
 import { dayKey } from '../lib/dates'
 
 /** Der aktuelle Tag. Wechselt von selbst, auch wenn die App über Nacht offen bleibt. */
@@ -20,11 +21,11 @@ export function useToday(): string {
  * Hält einen Text oder ein Formular und speichert von selbst: kurz nach dem Tippen,
  * beim Schließen der Ansicht und sobald die App in den Hintergrund geht.
  */
-export function useAutosave<T extends object>(initial: T, save: (value: T) => Promise<unknown>, delay = 350) {
+export function useAutosave<T extends object>(initial: T, toPending: (value: T) => Pending, delay = 350) {
   const [value, setValue] = useState(initial)
   const latest = useRef(value)
-  const saveRef = useRef(save)
-  saveRef.current = save
+  const target = useRef(toPending)
+  target.current = toPending
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const dirty = useRef(false)
 
@@ -32,7 +33,7 @@ export function useAutosave<T extends object>(initial: T, save: (value: T) => Pr
     clearTimeout(timer.current)
     if (!dirty.current) return
     dirty.current = false
-    await saveRef.current(latest.current)
+    await commit(target.current(latest.current))
   }, [])
 
   const change = useCallback(
@@ -40,6 +41,7 @@ export function useAutosave<T extends object>(initial: T, save: (value: T) => Pr
       latest.current = { ...latest.current, ...patch }
       setValue(latest.current)
       dirty.current = true
+      stash(target.current(latest.current))
       clearTimeout(timer.current)
       timer.current = setTimeout(flush, delay)
     },
@@ -49,6 +51,7 @@ export function useAutosave<T extends object>(initial: T, save: (value: T) => Pr
   const discard = useCallback(() => {
     clearTimeout(timer.current)
     dirty.current = false
+    unstash(target.current(latest.current))
   }, [])
 
   useEffect(() => {
